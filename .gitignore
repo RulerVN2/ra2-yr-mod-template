@@ -14,3 +14,9 @@ dist/
 
 # Moi truong ao
 .venv/
+node_modules/
+
+# HUD: sinh ra tu sidec01.mix cua game, khong dua len repo
+hud/skins/
+hud/parts/
+hud/built/
