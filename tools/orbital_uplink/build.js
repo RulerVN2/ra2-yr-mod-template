@@ -1,0 +1,72 @@
+// node build.js <thu_muc_ra> <canh>   (canh khai trong SCENES ben duoi)
+const G=[169,170,201,202,203,205,206,207,209,210]                                                       // mau tu phat sang, xem mat.js
+const K=[212,213,240,241,242,243,244,245,246,250,251,252,253,254,255]                                        // nhu tren, cho cac nha dung sovkit.js
+const SCENES={
+ // them canh cua ban o day, moi canh mot tep <ten>.js cung thu muc, vd:
+ // hall:{name:'enhall',W:240,T:220,CY:37.5,top:64,ss:4,ao:.05,burn:[]}
+}
+const scene=process.argv[3],SC=global.SCENE=SCENES[scene]||(console.error('Chua co canh: '+scene),process.exit(1)),NAME=SC.name,LOOP=SC.loop||24
+require('./'+scene)
+const {W,T,render,sz}=require('./uplink'),fs=require('fs'),assert=require('assert')
+function frame(data){
+ let x0=W,x1=0,y0=T,y1=0
+ for(let i=0;i<sz;i++)if(data[i]){let x=i%W,y=Math.floor(i/W);x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+ if(x0===W)return [0,0,0,0,Buffer.alloc(0)]
+ assert(x0>0&&x1<W-1&&y0>0&&y1<T-1)
+ let a=[]
+ for(let y=y0;y<=y1;y++){
+  let off=a.length;a.push(0,0)
+  for(let x=x0;x<=x1;){
+   let p=data[y*W+x++];a.push(p)
+   if(!p){let j=1;while(x<=x1&&!data[y*W+x]&&j<255){x++;j++}a.push(j)}
+  }
+  a[off]=(a.length-off)&255;a[off+1]=(a.length-off)>>8
+ }
+ return [x0,y0,x1-x0+1,y1-y0+1,Buffer.from(a)]
+}
+function encode(name,arr){
+ let n=arr.length,b=Buffer.alloc(8+24*n),chunks=[b],pos=b.length
+ ;[0,W,T,n].forEach((j,i)=>b.writeUInt16LE(j,2*i))
+ arr.forEach((frm,i)=>{
+  let at=8+i*24,[x,y,w,h,d]=frame(frm)
+  if(!d.length)return
+  ;[x,y,w,h].forEach((z,j)=>b.writeUInt16LE(z,at+2*j))
+  b.writeUInt32LE(3,at+8);b.writeUInt32LE(pos,at+20);chunks.push(d);pos+=d.length
+ })
+ fs.writeFileSync(require('path').join(process.argv[2]||__dirname,name+'.shp'),Buffer.concat(chunks))
+ console.log(name,n,pos)
+}
+function save(n,pairs){encode(n,pairs.map(x=>x[0]).concat(pairs.map(x=>x[1])))}
+// Kim loai tram xuong nhu vanilla_grade.py lam voi than nha; mau phat sang giu nguyen
+function tone(r,g,b){let gray=Math.max(r,g,b)-Math.min(r,g,b)<30&&Math.max(r,g,b)<236;return [r,g,b].map(v=>Math.min(63,Math.max(0,Math.round((gray?255*(Math.max(0,v)/255)**1.2*.95:v)/4))))}
+// Bang mau rieng cho phan chuyen dong (bang mau cong trinh cua game khong co xanh ngoc): gom cum mau that thanh 1..250
+function ownPalette(name){
+ const hist=new Map()
+ SC.livePal=(r,g,b)=>{let q=tone(r,g,b),k=q[0]<<12|q[1]<<6|q[2];hist.set(k,(hist.get(k)||0)+1);return 1}
+ for(let bad of [false,true])for(let k=0;k<LOOP;k+=3)render(1,bad,k,'live')
+ let pts=[...hist].map(([k,n])=>[k>>12,k>>6&63,k&63,Math.sqrt(n)]).sort((a,b)=>b[3]-a[3]),K=Math.min(250,pts.length),cen=[pts[0].slice(0,3)]
+ let D=pts.map(()=>1e9);while(cen.length<K){let c=cen[cen.length-1],bi=0,bv=-1;pts.forEach((p,i)=>{D[i]=Math.min(D[i],(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2);let v=D[i]*p[3];if(v>bv){bv=v;bi=i}});if(bv<=0)break;cen.push(pts[bi].slice(0,3))}
+ const near=(r,g,b)=>{let bi=0,bv=1e9;cen.forEach((c,i)=>{let d=(c[0]-r)**2+(c[1]-g)**2+(c[2]-b)**2;if(d<bv){bv=d;bi=i}});return bi}
+ for(let it=0;it<4;it++){let s=cen.map(()=>[0,0,0,0]);for(let p of pts){let t=s[near(...p)];for(let j=0;j<3;j++)t[j]+=p[j]*p[3];t[3]+=p[3]};cen=cen.map((c,i)=>s[i][3]?s[i].slice(0,3).map(v=>v/s[i][3]):c)}
+ cen=cen.map(c=>c.map(Math.round));let b=Buffer.alloc(768);b[2]=63;cen.forEach((c,i)=>c.forEach((v,j)=>b[3+i*3+j]=v))
+ fs.writeFileSync(require('path').join(process.argv[2]||__dirname,name+'.pal'),b)
+ let memo=new Map();SC.livePal=(r,g,b)=>{let q=tone(r,g,b),k=q[0]<<12|q[1]<<6|q[2];if(!memo.has(k))memo.set(k,1+near(...q));return memo.get(k)}
+}
+if(SC.own)ownPalette(SC.own)
+if(SC.turret){                                                                                       // cong trinh co thap phao: than 3 trang thai, thap 32 huong (0 = len tren man hinh, nguoc chieu kim), xay dung: canh tu ve thap troi len
+ const pair=(b,k,p)=>render(1,b,k,p),q=[false,true].map(b=>pair(b,-1))
+ save(NAME,[q[0],q[1],q[1]]);save(SC.turret,Array.from({length:32},(_,k)=>pair(false,k,'live')))
+ save(NAME+'mk',Array.from({length:25},(_,i)=>render(Math.min(.999,(i+1)/25),false,-1)));process.exit(0)
+}
+if(SC.garrison){                                                                                     // khung 0 trong, 1 hong, 2 co linh, 3 co linh va hong
+ save(NAME,[[false,-1],[true,-1],[false,0],[true,0]].map(([b,k])=>render(1,b,k)));save(NAME+'mk',Array.from({length:25},(_,i)=>render(Math.min(.999,(i+1)/25),false,-1)));process.exit(0)
+}
+const empty=Buffer.alloc(sz),still=[],live=[],bibs=[]
+for(let bad of [false,true]){
+ let [,shade]=render(1,bad,0)
+ let cover=render(1,bad,-1,SC.bib?'body':'all')[0];still.push([cover,shade]);if(SC.bib)bibs.push([render(1,bad,-1,'bib')[0],empty])                       // than khong co phan dong, bong do gom ca chao
+ for(let k=0;k<LOOP;k++)live.push([render(1,bad,k,'live')[0],empty])
+}
+save(NAME,[...still,still[1]])
+save(NAME+'_a',live);if(SC.bib)save(NAME+'bb',bibs)
+save(NAME+'mk',Array.from({length:30},(_,i)=>render((i+1)/30,false,0)))

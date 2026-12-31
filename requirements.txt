@@ -1,0 +1,4 @@
+numpy
+pillow
+scipy
+bpy==5.3.1

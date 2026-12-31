@@ -11,3 +11,6 @@ __pycache__/
 
 # Ban dong goi
 dist/
+
+# Moi truong ao
+.venv/

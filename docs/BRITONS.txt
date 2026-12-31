@@ -1,0 +1,37 @@
+KINGDOM OF ENGLAND   •   BRITONS 0.4   •   YR + Ares + Phobos
+Gói tích hợp 10 công trình và 11 đơn vị. Mở Buildings.png để xem menu và chi phí. Cameos.png và Viewer.html dành cho 11 đơn vị V0.3. Các tệp trong preview/buildings gồm sprite và cameo 60×48. Hai ô cuối của mỗi atlas nguồn chỉ để tham khảo, không đăng ký thêm công trình.
+
+CÀI THỬ
+1. Trên bản sao của ra2-yr-mod-template, chép assets/buildings và assets/england vào assets. Nếu đã dùng v0.3, thay phần cấu hình England cũ trong mod bằng hai INI mới, không nối trùng ID. Giữ các phần riêng của bạn. [CMIN] thay danh sách Dock của xe thu hoạch Đồng Minh dùng chung. Nếu base có điểm trả riêng, hợp nhất danh sách, giữ GAREFN, ENWH và ENST.
+2. Dùng rulesmd.ini, artmd.ini và soundmd.ini nền của bạn trong base. Tại thư mục repo chạy
+python tools/ra2lint.py --rules base/rulesmd.ini --art base/artmd.ini --overlay-rules mod/rulesmod.ini --overlay-art mod/artmod.ini
+python tools/pack_mod.py --base base --out dist_england04
+3. Thử bản đóng gói với British trong bản sao YR có Ares và Phobos. Xem docs/WORKFLOW.md của repo. expandmd87.mix là lựa chọn nạp đồ họa riêng, không chứa luật và không cần nếu dùng pack_mod. Không ghi đè gói trùng số.
+Bản thử vẫn dùng nhà chính GACNST làm điểm xuất phát, Chrono Miner CMIN làm xe tài nguyên và GAYARD làm cảng. Chưa loại bỏ cây quân YR gốc, chưa đổi chữ, âm thanh hay giao diện điện thành gỗ. Thứ tự CameoPriority chỉ sắp xếp tương đối các mục đã mở trong cùng tab.
+
+ĐƯỜNG XÂY VÀ MỞ KHÓA
+Mọi nhà sau Lumber Mill đều cần ít nhất một Lumber Mill. Con số gỗ là mức cung ứng thường trực.
+01 ENTC Town Center     3×3   1200     0   Cần GACNST. Trung tâm xây dựng.
+02 ENLM Lumber Mill     2×2    500  +150   Cần Town Center.
+03 ENWH Warehouse       3×3   1100   -25   Cần Town Center. Kho 100 đơn vị quặng, nhận xe CMIN.
+04 ENBR Barracks        3×3    550   -20   Cần Town Center. Huấn luyện Longswordsman, Longbowman, Engineer, Billman.
+05 ENST Settlement      3×3    850   -20   Cần Warehouse. Kho 20, điểm trả gần mỏ. Tối đa 2.
+06 ENBS Blacksmith      2×2    700   -20   Cần Warehouse + Barracks. Mở Knight và Crossbowman tại Barracks.
+07 ENSW Siege Workshop  3×3   1450   -40   Cần Blacksmith. Sản xuất Oil Smithy, sau University có Warwolf Trebuchet.
+08 ENUN University      3×3   1650   -45   Cần Blacksmith + Settlement. Mở Arquebusier, Warwolf, Mary Rose. War Cog chỉ cần GAYARD.
+Phòng thủ
+01 ENGT Guard Tower     1×1    500   -10   Cần Barracks. Dùng vũ khí Longbowman.
+02 ENSH Stronghold      4×4   2600   -60   Cần University + Siege Workshop. Có vũ khí nỏ. Tối đa 8 Longbowman, Crossbowman, Arquebusier.
+
+KINH TẾ
+Gỗ mô phỏng qua Power, có chung hạn mức với nguồn điện của các nhà YR nền. Không trừ gỗ một lần và không chặn đặt nhà vì vượt công suất. Thiếu gỗ gây hiệu ứng thiếu điện của YR. Một bản mỗi nhà tiêu thụ 240, cần 2 Lumber Mill nếu không tính nhà YR hoặc nguồn khác. Hãy xây xưởng gỗ thứ hai trước University.
+Warehouse và Settlement dùng Refinery.UseStorage của Ares, dung lượng tính theo lượng quặng, không phải số tiền. Settlement dùng OrePurifier theo PurifierBonus của INI nền, áp dụng toàn phe và có thể cộng dồn. Nếu base đặt PurifierBonus=0 thì chỉ còn lợi thế rút ngắn quãng đường. Không chỉnh hệ số toàn game.
+
+KIỂM THỬ
+Đã kiểm tra cấu trúc SHP, PCX, MIX, đường mở khóa và lint với mục nền giả lập. Chưa chạy YR. Trước khi dùng chính thức cần thử vị trí nền 1×1 đến 4×4, bóng, lối ra xưởng, đường xe nhận quặng và trả hàng tại hai kho, lượng tăng sau mỗi Settlement, chỉ số kho khi đầy và 8 vị trí bắn. Đồ họa SHP tĩnh có bóng và trạng thái hư hại sẫm màu, chưa có hoạt ảnh xây dựng, cháy riêng hay đổ nát riêng. Vũ khí dùng đạn nền.
+
+TÁI TẠO
+Đặt England cạnh ra2-yr-mod-template-main. Python với NumPy/Pillow, Node.js với sharp, ImageMagick 7. Từ thư mục cha chạy
+python England/source/buildings/build.py
+node England/source/buildings/board.js
+Bản nền 11 đơn vị lưu trong source/buildings/rulesmod.ini và artmod.ini. Các lệnh trên sinh lại hai INI, MIX và hình công trình, nên chỉnh bản nguồn nếu muốn giữ thay đổi. Nếu chạy lại bộ xuất quân v0.3 (source/export.py), luôn chạy build.py sau cùng để khôi phục tích hợp 0.4.
