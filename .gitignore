@@ -1,0 +1,13 @@
+# Du lieu game goc va cua nguoi khac: khong dua len repo cong khai
+base/*
+!base/.gitkeep
+*.mix
+*.exe
+*.dll
+*.zip
+*.7z
+*.rar
+__pycache__/
+
+# Ban dong goi
+dist/
