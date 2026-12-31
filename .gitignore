@@ -14,3 +14,4 @@ dist/
 
 # Moi truong ao
 .venv/
+node_modules/

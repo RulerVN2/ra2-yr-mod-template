@@ -27,3 +27,51 @@ py -3.13 -m venv .venv
 ## Phải sửa trước khi dùng
 - `build.js`: bảng `SCENES` đang trống, thêm cảnh của bạn.
 - `make_infantry.py`, `fix_building_anims.py`: bảng đơn vị và tên nhà vẫn là của mod cũ, dùng làm mẫu.
+
+## Công trình Anh
+`tools/england/build.py` dựng 10 công trình thẳng từ mã (mô hình 3D, không dùng ảnh nguồn):
+
+```powershell
+.\.venv\Scripts\python tools/england/build.py <unittem.pal> assets/buildings [ENTC ...] [--quick]
+```
+
+Chuẩn: ô 60x30, tâm khung ảnh là góc trên của nền móng, bảng màu đơn vị (màu phe 16-31), 3 trạng thái (ENSH 4) kèm bóng, cảnh xây 20 khung. Cameo: xem mục "Cameo phe Anh".
+
+## Đơn vị Anh
+`tools/england/units.py` dựng 8 bộ binh (287 khung: đứng, đi, bắn, nghỉ, chết, nằm, bò, mừng; dân làng thêm 48 khung gánh quặng) và 4 xe, thuyền (32 hướng, có cảnh chạy và bắn) bằng Blender, bảng màu đơn vị chuẩn:
+
+```powershell
+.\.venv\Scripts\python tools/england/units.py <unittem.pal> assets/england [enls ...] [--quick]
+```
+
+## Cameo phe Anh
+
+`python tools/england/ten_cameo.py` gắn tên lên cameo vẽ tay của gói Britons, không đổi tranh. Ruộng chưa có tranh nên dùng `tools/england/cameo.py` dựng tạm từ mô hình.
+
+## Kinh tế phe Anh
+
+- Warehouse nuôi 4 dân làng (`ENVIL`) tự đi đào quặng, theo cơ chế Slave Miner.
+- Ruộng (`ENFM`) tự sinh 25 tiền mỗi 150 khung hình, tối đa 5 thửa.
+
+## Phe Pháp và hai Town Wagon
+
+```powershell
+.\.venv\Scripts\python tools/england/french.py <unittem.pal> assets/france frma frar frtx frfu frpa frch frrm frbc frwg frlc
+```
+
+```powershell
+.\.venv\Scripts\python tools/england/french.py <unittem.pal> assets/wagons enmcv frmcv
+```
+
+```powershell
+.\.venv\Scripts\python tools/england/french_mk.py
+```
+
+- `french.py` dùng lại khung xương và hoạt ảnh của `units.py`; Man-at-Arms cầm rìu và khiên chữ nhật.
+- Đơn vị Pháp và Town Wagon dùng bảng màu đơn vị chuẩn, không khai `Palette=`.
+- Công trình Pháp là hình vẽ của gói gốc (giữ `Palette=fbl`); `french_mk.py` cắt cảnh xây từ chính hình đó.
+- Cameo: `ten_cameo.py` ghi tên lên tranh gốc (lưu ở `art-goc/`).
+
+## Cảnh thử trong game
+
+`python tools/england/scene.py <thư mục game thử> [--danh]` đặt sẵn công trình và đơn vị Anh lên bản đồ skirmish rồi mở game ở cửa sổ 1024x768; `--danh` thêm lính địch để xem đơn vị đi và bắn. Chạy lại với `--restore` để trả `spawn.ini` và `RA2MD.ini`.

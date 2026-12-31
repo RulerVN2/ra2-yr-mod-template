@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__)); W, H = 1366, 768; K = 4                       # K: ve to roi thu nho cho muot
 THEMES = {'Steel': ((214, 44, 34), (255, 120, 60))}      # ten: (mau nhan, mau sang). Them bo moi: them mot dong roi khai trong ClientDefinitions.ini
-TITLE, SUB = 'MY RA2 MOD', 'DEVELOPMENT BUILD'
+TITLE, SUB = 'KINGDOMS', 'ENGLAND & FRANCE - TEST BUILD'
 FONT = os.path.join(HERE, '..', 'launcher', 'Resources', 'ChakraPetch-Bold.ttf')
 fnt = lambda n: ImageFont.truetype(FONT, n)
 arr = lambda m: np.array(m, float)
