@@ -84,6 +84,12 @@ class England(unittest.TestCase):
         self.assertIn('SlaveMinerShortScan=60\n', rules)
         self.assertIn('SlaveMinerKickFrameDelay=2000000000\n', rules)
 
+    def test_no_superweapons(self):
+        rules = open(os.path.join(ROOT, 'mod', 'rulesmod.ini'), encoding='utf-8').read()
+        for name in 'GATECH GACSPH GAWEAT AMRADR NARADR NATECH NAIRON NAMISL NAPSIS YATECH YAGNTC YAPPET CAAIRP GADUMY'.split():
+            sec = re.search(r'(?ms)^\[' + name + r'\]\n(.*?)(?=^\[|\Z)', rules)[1]
+            self.assertIn('SuperWeapon=none\n', sec, name)
+
     def test_docks_replace_stock_yard(self):
         rules = open(os.path.join(ROOT, 'mod', 'rulesmod.ini'), encoding='utf-8').read()
         self.assertNotRegex(rules, r'(?m)^Prerequisite=.*GAYARD')
