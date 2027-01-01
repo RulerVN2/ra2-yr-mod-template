@@ -927,15 +927,19 @@ def shadow_frame(sh, cover):
     return ((sh > .35) & (cover < .9)).astype(np.uint8)
 
 
+GARRISON = {'ENSH'}                    # co trang thai co linh: (trong, hong, co linh, co linh va hong)
+
+
 def build(name, pal, out, tmp, quick):
     fn, n, m, top = SITES[name]
     OCCLUDE[0] = True
     W, H = canvas(n, m, top)
-    manned_states = [False, True] if name == 'ENSH' else [False]
+    held = name in GARRISON
+    manned_states = [False, True] if held else [False]
     bodies, shadows = {}, {}
     mk, mks = [], []
     for manned in manned_states:
-        sc = setup(W, H); fn(manned) if name == 'ENSH' else fn()
+        sc = setup(W, H); fn(manned) if held else fn()
         rgb, cover, team, sh = render_state(sc, tmp)
         rng = np.random.default_rng(len(name) + n * 7 + top)
         bodies[manned, 0] = pal.body(rgb, cover, team, crisp=True); shadows[manned, 0] = shadow_frame(sh, cover)
@@ -953,13 +957,13 @@ def build(name, pal, out, tmp, quick):
                 mk.append(pal.body(r2, c2, t2, crisp=True)); mks.append(shadow_frame(s2, c2))
             for c in CUTS: c.outputs[0].default_value = 1e6
         for state, amount, debris in ((1, 6, 14), (2, 13, 36)):
-            if state == 2 and name == 'ENSH': continue
-            sc = setup(W, H); fn(manned) if name == 'ENSH' else fn()
+            if state == 2 and held: continue
+            sc = setup(W, H); fn(manned) if held else fn()
             rubble(n, m, np.random.default_rng(top + state), debris)
             r2, c2, t2, s2 = render_state(sc, tmp)
             sm = scorch_map(c2, np.random.default_rng(top + state), amount)
             bodies[manned, state] = pal.body(r2, c2, t2, sm, crisp=True); shadows[manned, state] = shadow_frame(s2, c2)
-    order = [(False, 0)] if quick else ([(False, 0), (False, 1), (True, 0), (True, 1)] if name == 'ENSH' else [(False, 0), (False, 1), (False, 2)])
+    order = [(False, 0)] if quick else ([(False, 0), (False, 1), (True, 0), (True, 1)] if held else [(False, 0), (False, 1), (False, 2)])
     frames = [bodies[k] for k in order] + [shadows[k] for k in order]
     open(f'{out}/{name.lower()}.shp', 'wb').write(ghi_shp(frames))
     if not quick:
