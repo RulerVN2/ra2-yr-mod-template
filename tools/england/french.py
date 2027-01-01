@@ -208,9 +208,9 @@ def ram(b, anim, k):
         b.tube(tip + V(-1, 0, 0), tip + V(5, 0, 0), 3.8, 3.4, 'iron', n=10); b.ball(tip + V(5.4, 0, 0), 2.6, 3.4, 3.4, 'iron')
         for f in (-9, 7): b.tube(V(f + swing, 0, z + 9), V(f, 0, z + 21), .45, .45, 'rope', n=4)
         U.pennant(b, V(-17, 0, z + 23), 13, 9, phase or 1)
-    scaled(build, 1.2)
+    scaled(build, 1.0)
     for f, l in ((-26, 5), (-26, -5)):
-        at = V(f * 1.2 + 5, l * 1.2, 0); U.crewman(b, at, at + V(7, 0, 13), 'kettle', .3)
+        at = V(f + 5, l, 0); U.crewman(b, at, at + V(7, 0, 13), 'kettle', .3)
 
 
 def bombard(b, anim, k):
@@ -238,9 +238,9 @@ def bombard(b, anim, k):
                 b.ball(m + d * df + V(0, dl, dz + (k - 3) * 2), r + (k - 3), r + (k - 3), r + (k - 3), 'smoke', smooth=False, n=7)
         for f, l in ((-15, 10), (-10, 11.5), (-12.5, 10.8)): b.ball(V(f, -l, 3 if f != -12.5 else 7), 3, 3, 3, 'iron', n=9)
         U.pennant(b, V(-22 - back, 7, 2), 30, 11, phase or 1)
-    scaled(build, 1.2)
-    at = V(-22, 15, 0); U.crewman(b, at, at + V(8, -5, 12), 'kettle', .15)
-    at = V(-31, -7, 0); U.crewman(b, at, at + V(9, 1, 13), 'sallet', .25)
+    scaled(build, 1.0)
+    at = V(-18, 13, 0); U.crewman(b, at, at + V(8, -5, 12), 'kettle', .15)
+    at = V(-26, -6, 0); U.crewman(b, at, at + V(9, 1, 13), 'sallet', .25)
 
 
 def sail(b, f, z, height, yard_w, sail_h, billow, wave, emblem, flag_len):
@@ -366,8 +366,8 @@ def town_wagon(b, french, anim, k):
             U.horse(b, None if phase is None else phase + (side > 0) * 1.6, 0, 'stand', coat, mane, emblem=None)
         b.warp = keep
         for side in (-1, 1): b.tube(V(19, side * 3, z + 9), V(46, side * 7, 24), .35, .35, 'black', n=4)
-    scaled(build, 1.15)
-    at = V(15 * 1.15, 0, 10)
+    scaled(build, .95)
+    at = V(15 * .95, 0, 8)
     U.crewman(b, at, at + V(9, 0, 13), 'kettle', .1)
 
 

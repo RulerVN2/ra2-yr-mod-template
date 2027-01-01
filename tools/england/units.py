@@ -241,7 +241,7 @@ def helm(b, j, kind):
         b.limb(h + V(-.4, 2.6, 3.2), h + V(-5.4, 3.6, 8.6), 1.1, .2, 'white')
     elif kind == 'hat':
         face(b, j)
-        b.tube(h + V(0, 0, 1.7), h + V(0, 0, 2.5), 5.8, 5.4, 'hat', n=12)
+        b.tube(h + V(0, 0, 1.7), h + V(0, 0, 2.5), 5.0, 4.7, 'hat', n=12)
         b.ball(h + V(0, 0, 3.1), 3.1, 3.1, 2.4, 'hat')
         b.tube(h + V(0, 0, 2.5), h + V(0, 0, 3.4), 3.2, 3.2, 'team', n=10, caps=False)
         b.limb(h + V(-1, 2.6, 3.6), h + V(-4.6, 3.6, 8.4), 1.5, 1.2, 'white'); b.limb(h + V(-4.6, 3.6, 8.4), h + V(-8, 4, 6.6), 1.2, .2, 'white')
@@ -377,7 +377,7 @@ def weapon(b, code, j, L, R, info):
         f, l, z = L
         def limbpt(k):                                      # than cung cong
             bend = 3.6 if info['draw'] else 2.8
-            return V(f - bend * 1.4 * k * k + 1.4 * abs(k) ** 6, l, z + 16 * k)
+            return V(f - bend * 1.4 * k * k + 1.4 * abs(k) ** 6, l, z + 14 * k)
         for i in range(-7, 7):
             b.tube(limbpt(i / 7), limbpt((i + 1) / 7), 1.15 - abs(i + .5) / 7 * .45, 1.15 - abs(i + 1.5) / 8 * .45, 'shaft', n=6)
         for k in (-1, 1): b.ball(limbpt(k), .9, .9, 1.2, 'brass', n=6)
@@ -440,7 +440,7 @@ def soldier(code, j, act, t, b):
     if code == 'envil':
         torso(b, j, 'tan', skirt='leather', belt='team'); b.limb(j['sh' + 'L'], j['sh' + 'R'], 1.5, 1.5, 'team')
         face(b, j); h = j['head']
-        b.tube(h + V(0, 0, 1.6), h + V(0, 0, 2.4), 5.6, 5.0, 'shaft', n=12); b.ball(h + V(0, 0, 3.0), 2.9, 2.9, 2.2, 'shaft')
+        b.tube(h + V(0, 0, 1.6), h + V(0, 0, 2.4), 4.8, 4.4, 'shaft', n=12); b.ball(h + V(0, 0, 3.0), 2.9, 2.9, 2.2, 'shaft')
         b.tube(h + V(0, 0, 2.4), h + V(0, 0, 3.2), 3.0, 3.0, 'team', n=10, caps=False)
         b.tube(c + V(-3.8, -3.6, -1), c + V(-3.8, 3.6, -1), 1.8, 1.8, 'white', n=8)
         sleeve = 'white'; glove = 'skin'
@@ -448,7 +448,6 @@ def soldier(code, j, act, t, b):
         cape(b, j, math.sin(t) if act == 'walk' else 0)
         torso(b, j, 'team', skirt='mail', shoulders='steel'); lions(b, c + V(0, 0, -2), 3.8, 1.15)
         helm(b, j, 'great'); plume(b, j)
-        h = j['head']; b.limb(h + V(0, 0, 4.4), h + V(-1.6, 0, 8.6), 1.9, 2.0, 'team'); b.limb(h + V(-1.6, 0, 8.6), h + V(-6.4, 0, 6.2), 2.0, .6, 'team')
         sleeve = 'mail'; glove = 'steel'
     elif code == 'enlb':
         torso(b, j, 'green', skirt='green', shoulders='leather'); b.tube(c + V(3.4, 3.6, 1.6), p + V(2.8, -3.2, 1.2), 1.1, 1.1, 'team', n=6)
@@ -707,7 +706,7 @@ class Renderer:
         return body, shadow
 
 
-INF_SIZE, INF_FAT = 1.22, 1.37                              # ty le phong dai kieu bo binh RA2
+INF_SIZE, INF_FAT = .94, 1.46                              # ty le phong dai kieu bo binh RA2
 INFANTRY = dict(envil=112, enls=112, enlb=112, enxb=112, eneg=112, enkt=144, enaq=112, enbm=112)
 QUICK = [(f, 'stand', f, 0, 1) for f in (2, 3, 4, 5, 6)] + [(0, 'walk', 4, 1, 6), (0, 'walk', 6, 2, 6), (0, 'fire', 6, 3, 6),
                                                              (0, 'fire', 4, 1, 6), (0, 'fireprone', 6, 3, 6), (0, 'die1', 0, 6, 15),
@@ -799,7 +798,7 @@ def smithy(b, anim, k):
             b.ball(mouth + V(reach * u + 3, math.sin(i * 2.7) * 2.2 * u, 3 * math.sin(math.pi * u) - 4 * u), r, r * .8, r * .7, 'flash', smooth=False, n=7)
 
 
-TREB = 1.8                                                    # may to hon; nguoi giu co bang linh bo
+TREB = 1.35                                                    # may to hon; nguoi giu co bang linh bo
 
 
 def trebuchet(b, anim, k):
