@@ -130,22 +130,22 @@ def legs(hip_z, phase=None, stride=1.0):
     """tra ve dau goi va ban chan hai ben; phase = goc buoc (None: dung)"""
     out = {}
     for k, side in ((1, 'L'), (-1, 'R')):
-        hip = V(0, k * 2.2, hip_z)
+        hip = V(0, k * 2.5, hip_z)
         if phase is None:
             knee, foot = V(.5, k * 2.6, hip_z * .52), V(.2 + k * .7, k * 3.0, 1)
         else:
             t = phase + (0 if k == 1 else math.pi)
             thigh = math.radians(34 * math.sin(t) * stride)
             bend = math.radians(8 + 58 * max(0, math.cos(t)) * stride)
-            knee = hip + V(math.sin(thigh), 0, -math.cos(thigh)) * 6.4
-            foot = knee + V(math.sin(thigh - bend), 0, -math.cos(thigh - bend)) * 6.2
+            knee = hip + V(math.sin(thigh), 0, -math.cos(thigh)) * 7.1
+            foot = knee + V(math.sin(thigh - bend), 0, -math.cos(thigh - bend)) * 6.9
             foot.z = max(foot.z, 1)
         out['hip' + side], out['knee' + side], out['foot' + side] = hip, knee, foot
     return out
 
 
 def skeleton(phase=None, lean=0.0, crouch=0.0, turn=0.0):
-    hz = 12.4 - crouch + (0 if phase is None else .9 * abs(math.cos(phase)))
+    hz = 13.8 - crouch + (0 if phase is None else .9 * abs(math.cos(phase)))
     j = legs(hz, phase)
     j['pelvis'] = V(0, 0, hz)
     j['chest'] = V(math.sin(lean) * 8, 0, hz + math.cos(lean) * 8)
@@ -706,7 +706,7 @@ class Renderer:
         return body, shadow
 
 
-INF_SIZE, INF_FAT = .94, 1.46                              # ty le phong dai kieu bo binh RA2
+INF_SIZE, INF_FAT = .93, 1.18                              # ty le phong dai kieu bo binh RA2
 INFANTRY = dict(envil=112, enls=112, enlb=112, enxb=112, eneg=112, enkt=144, enaq=112, enbm=112)
 QUICK = [(f, 'stand', f, 0, 1) for f in (2, 3, 4, 5, 6)] + [(0, 'walk', 4, 1, 6), (0, 'walk', 6, 2, 6), (0, 'fire', 6, 3, 6),
                                                              (0, 'fire', 4, 1, 6), (0, 'fireprone', 6, 3, 6), (0, 'die1', 0, 6, 15),
