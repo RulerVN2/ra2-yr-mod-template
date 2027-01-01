@@ -157,6 +157,9 @@ def beam(a, b, t, mat='timber'):
     return o
 
 
+TILES = dict(slate=('slate', 'slate', 'slate', 'slate2', 'slate3'))     # mai co nhieu sac ngoi
+
+
 def gable(u0, v0, u1, v1, z0, z1, axis='u', roof='slate', wall='plaster', over=.09, timbered=True):
     """mai hai doc; axis = huong cua noc"""
     T = lambda a, b, z: (a, b, z) if axis == 'u' else (b, a, z)
@@ -167,7 +170,7 @@ def gable(u0, v0, u1, v1, z0, z1, axis='u', roof='slate', wall='plaster', over=.
         d = -.02 if a == a1 else .02
         prism([T(a, b, z) for b, z in tri], [T(a + d, b, z) for b, z in tri], wall)
     rng = random.Random(int(u0 * 97 + v0 * 53 + z0))
-    tiles = (roof, roof, roof, 'slate2', 'slate3') if roof == 'slate' else (roof,)
+    tiles = TILES.get(roof, (roof,))
     for b, s in ((b0, -1), (b1, 1)):
         e = b + s * over; drop = z0 - (z1 - z0) * over / max(abs(bm - b), 1e-3)
         lo = [T(a0 - over, e, drop), T(a1 + over, e, drop)]; hi = [T(a1 + over, bm, z1), T(a0 - over, bm, z1)]
