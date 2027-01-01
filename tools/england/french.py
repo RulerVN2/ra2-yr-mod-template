@@ -1,7 +1,7 @@
 """Don vi Phap va hai xe Town Wagon, dung tren khung xuong va hoat anh cua units.py.
 
 Chay: python tools/england/french.py <unittem.pal> <thu muc ra> <ma ...> [--quick]
-    linh va xe Phap:  frma frar frtx frfu frpa frch frrm frbc frwg frlc  -> assets/france
+    linh va xe Phap:  frma frar frtx frfu frml frpa frch frrm frbc frwg frlc  -> assets/france
     xe Town Wagon:    enmcv frmcv                                        -> assets/wagons
 """
 import math, os, sys
@@ -14,10 +14,11 @@ from units import V, lerp, polar, keys
 
 U.B.STYLE.update(pale=((236, 228, 210), None, None, .18), palemane=((196, 184, 160), None, None, .15),
                  beard=((176, 88, 34), None, None, .3), hide=((150, 104, 66), (96, 66, 40), (6, 5), .3),
-                 iron=((112, 118, 130), None, None, .15), gold=((236, 190, 62), None, None, .08))
+                 clubwood=((104, 66, 34), None, None, .25),
+                iron=((112, 118, 130), None, None, .15), gold=((236, 190, 62), None, None, .08))
 U.SHINY.update(gold=(.6, .32), iron=(.6, .45))
 base_hands, base_weapon, base_soldier, base_down, base_knight = U.hands, U.weapon, U.soldier, U.soldier_down, U.knight
-LIKE = dict(frma='enls', frar='enlb', frtx='envil', frfu='enaq')           # cung kieu cam vu khi
+LIKE = dict(frma='enls', frar='enlb', frtx='envil', frfu='enaq', frml='envil')           # cung kieu cam vu khi
 
 
 def fleur(b, c, axis='f', s=1.0, m='gold'):
@@ -54,12 +55,23 @@ def battle_axe(b, R, pitch):
     b.tube(head - d * 1.2, head + d * 1.2, 1.15, 1.15, 'iron', n=8)
 
 
+def goedendag(b, R, pitch):
+    """goedendag theo tranh cameo: can go dai, ong sat tan dinh, mui thep hinh thoi"""
+    d = polar(pitch); grip = R - d * 6; neck = R + d * 11
+    b.tube(grip, neck, .85, 1.25, 'clubwood', n=8)
+    b.tube(neck - d * .4, neck + d * 2.6, 1.75, 1.75, 'steel', n=10)
+    b.tube(neck + d * 2.6, neck + d * 5.0, .9, 1.9, 'blade', n=4)
+    b.tube(neck + d * 5.0, neck + d * 10.5, 1.9, .1, 'blade', n=4)
+
+
 def hands(code, j, act, t):
     return base_hands(LIKE.get(code, code), j, act, t)
 
 
 def weapon(b, code, j, L, R, info):
-    if code == 'frma':
+    if code == 'frml':
+        goedendag(b, R, info['pitch'])
+    elif code == 'frma':
         battle_axe(b, R, info['pitch'])
         tower_shield(b, L + V(1.8, .4, .2) if not j['prone'] else V(10.5, 3.8, 5.2))
     elif code == 'frtx':                                     # riu nem hai luoi
@@ -87,6 +99,13 @@ def soldier(code, j, act, t, b):
         U.face(b, j); h = j['head']
         b.ball(h + V(-.8, 0, .7), 3.2, 3.2, 3.1, 'team'); b.limb(h + V(-2.4, 0, .6), h + V(-4.4, 0, -2.2), 1.9, .5, 'team')
         sleeve, glove = 'white', 'leather'
+    elif code == 'frml':                                     # dan quan theo tranh cameo
+        U.torso(b, j, 'team', skirt='team', belt='leather')
+        b.tube(c + V(3.5, 3.6, 2.0), p + V(2.9, -3.4, 1.2), 1.25, 1.25, 'black', n=6)        # dai den cheo nguc
+        b.tube(c + V(-3.5, 3.6, 2.0), p + V(-2.9, -3.4, 1.2), 1.25, 1.25, 'black', n=6)
+        U.helm(b, j, 'kettle'); h = j['head']
+        b.ball(h + V(-1.0, 0, -.8), 3.0, 3.4, 3.0, 'mail'); b.ball(j['neck'] + V(0, 0, -.1), 3.1, 3.7, 1.9, 'mail')   # luoi xich
+        sleeve, glove = 'white', 'leather'
     elif code == 'frtx':                                     # tay tran, rau do, dai da
         U.torso(b, j, 'leather', skirt='team', belt='gold')
         U.face(b, j); h = j['head']
@@ -113,7 +132,7 @@ def soldier_down(code, j, b, flail, u):
     U.legs_mesh(b, j, armour=code == 'frma')
     body = 'leather' if code == 'frtx' else 'team'
     U.torso(b, j, body, skirt='team', shoulders='steel' if code == 'frma' else None)
-    if code == 'frma': U.helm(b, j, 'kettle')
+    if code in ('frma', 'frml'): U.helm(b, j, 'kettle')
     elif code == 'frfu': U.face(b, j); b.ball(j['head'] + V(0, 0, 2.6), 3.6, 3.6, 2.0, 'black')
     else: U.face(b, j); b.ball(j['head'] + V(-.6, 0, 1), 3.2, 3.2, 2.8, 'beard' if code == 'frtx' else 'team')
     L = c + V(1 + 3 * flail, 5 + 2 * flail, -4 + 7 * flail); R = c + V(1 + 2 * flail, -5 - 2 * flail, -4 + 9 * flail)
@@ -122,6 +141,7 @@ def soldier_down(code, j, b, flail, u):
     U.arm(b, j, 'L', L, sleeve, glove); U.arm(b, j, 'R', R, sleeve, glove)
     if u < .5:
         if code == 'frma': battle_axe(b, R, 70)
+        elif code == 'frml': goedendag(b, R, 70)
         else: d = polar(70); b.tube(R - d * 2, R + d * 11, .8, .5, 'shaft', n=6)
     if code == 'frma': tower_shield(b, L + V(1, 1, -1))
 
@@ -374,7 +394,7 @@ def town_wagon(b, french, anim, k):
 # ---------------------------------------------------------------- dang ky vao units.py
 U.hands, U.weapon, U.soldier, U.soldier_down, U.knight = hands, weapon, soldier, soldier_down, knight
 U.MOUNTED.update(('frpa', 'frch'))
-U.INFANTRY.update(frma=112, frar=112, frtx=112, frfu=112, frpa=144, frch=160)
+U.INFANTRY.update(frml=112, frma=112, frar=112, frtx=112, frfu=112, frpa=144, frch=160)
 U.VEHICLES.update(frrm=(208, ram), frbc=(224, bombard), frwg=(256, lambda b, a, k: french_ship(b, False, a, k)),
                   frlc=(288, lambda b, a, k: french_ship(b, True, a, k)),
                   enmcv=(240, lambda b, a, k: town_wagon(b, False, a, k)), frmcv=(240, lambda b, a, k: town_wagon(b, True, a, k)))

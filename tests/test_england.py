@@ -90,6 +90,14 @@ class England(unittest.TestCase):
             sec = re.search(r'(?ms)^\[' + name + r'\]\n(.*?)(?=^\[|\Z)', rules)[1]
             self.assertIn('SuperWeapon=none\n', sec, name)
 
+    def test_militia(self):
+        rules = open(os.path.join(ROOT, 'mod', 'rulesmod.ini'), encoding='utf-8').read()
+        for line in ('+=FRML', 'Prerequisite=FRBR', 'Primary=FRMLW', 'Warhead=FRMLWH'):
+            self.assertIn(line + '\n', rules)
+        b = open(os.path.join(ROOT, 'assets', 'france', 'frml.shp'), 'rb').read()
+        ma = open(os.path.join(ROOT, 'assets', 'france', 'frma.shp'), 'rb').read()
+        self.assertEqual(struct.unpack_from('<4H', b)[3], struct.unpack_from('<4H', ma)[3])
+
     def test_docks_replace_stock_yard(self):
         rules = open(os.path.join(ROOT, 'mod', 'rulesmod.ini'), encoding='utf-8').read()
         self.assertNotRegex(rules, r'(?m)^Prerequisite=.*GAYARD')

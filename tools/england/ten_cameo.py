@@ -22,7 +22,7 @@ UNITS = dict(enls='SWORDSMAN', enlb='LONGBOW', enxb='CROSSBOW', eneg='ENGINEER',
 
 FR_BUILDINGS = dict(frtc='TOWN CENTER', frlm='LUMBER MILL', frwh='WAREHOUSE', frbr='BARRACKS', frst='SETTLEMENT',
                     frbs='BLACKSMITH', frsw='SIEGE SHOP', frun='UNIVERSITY', frwt='WATCHTOWER', frca='CASTLE')
-FR_UNITS = dict(frma='MAN AT ARMS', frar='ARCHER', frtx='AXEMAN', frfu='FUSILIER', frpa='PALADIN', frch='CHEVALIER',
+FR_UNITS = dict(frma='MAN AT ARMS', frml='MILITIA', frar='ARCHER', frtx='AXEMAN', frfu='FUSILIER', frpa='PALADIN', frch='CHEVALIER',
                 frrm='RAM', frbc='BOMBARD', frwg='WAR GALLEY', frlc='LA COURONNE')
 WAGONS = dict(enmcvi='TOWN WAGON', frmcvi='TOWN WAGON')
 DOCKS = dict(endkic='DOCK', frdkic='DOCK')
