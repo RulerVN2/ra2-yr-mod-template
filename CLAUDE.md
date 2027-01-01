@@ -5,3 +5,4 @@
 - INI nền đặt trong `base/` (không commit). Phần của mod nằm trong `mod/`, nạp bằng `[#include]` + `+=`.
 - Không đưa lên repo: file game gốc, `.mix`, `.exe`, `.dll`, nội dung mod của người khác.
 - Mỗi lần sửa chạy `ra2lint` và `python3 -m unittest discover -s tests`.
+- Khi làm cameo: ưu tiên tìm tư liệu trên mạng trước rồi tận dụng; ghi lại nguồn và giấy phép. Ảnh có bản quyền của người khác thì không commit vào repo.
