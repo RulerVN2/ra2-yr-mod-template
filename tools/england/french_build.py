@@ -273,6 +273,27 @@ def logpile(u0, u1, v, n):
             tube(u0, u1, vv, z, 3.6, 'wood', 8); tube(u1, u1 + .02, vv, z, 2.6, 'fcap', 8)
 
 
+def shield(face, plane, s, z, r=5.5):
+    pts = [(s - r / B.L, z + r), (s + r / B.L, z + r), (s + r / B.L, z - r * .2), (s, z - r * 1.2), (s - r / B.L, z - r * .2)]
+    B.prism([B.F(face, plane, a, .03) + (b,) for a, b in pts], [B.F(face, plane, a, .065) + (b,) for a, b in pts], 'team')
+    for a, b in zip(pts, pts[1:] + pts[:1]): B.beam(B.F(face, plane, a[0], .07) + (a[1],), B.F(face, plane, b[0], .07) + (b[1],), .9, 'gold')
+
+
+def planks(u0, v0, u1, v1, n):
+    """chong van xe, co thanh ke"""
+    for k in range(n):
+        z = 1.5 + k * 3.6; s = .02 * (k % 2)
+        B.box(u0 + s, v0, u1 - s, v1, z, z + 2.4, 'plank')
+        for u in (u0 + .08, u1 - .08): B.box(u - .02, v0, u + .02, v1, z + 2.4, z + 3.6, 'timber')
+
+
+def stump_axe(u, v):
+    B.cyl(u, v, .1, 1, 9, 'timber', 10, .085); B.cyl(u, v, .078, 9, 9.6, 'fcap', 10)
+    B.beam((u, v, 9), (u + .17, v + .02, 23), 2, 'wood')
+    q = [(u - .05, 8.5), (u + .03, 9), (u + .08, 15), (u - .01, 16.5)]          # luoi riu cam vao goc
+    B.prism([(a, v, z) for a, z in q], [(a, v + .035, z) for a, z in q], 'iron')
+
+
 def cart(u, v):
     B.box(u - .34, v - .15, u + .34, v + .15, 8, 13, 'wood')
     for du, z in ((-.22, 13), (.02, 13), (.24, 13), (-.1, 19), (.14, 19)): B.sack(u + du, v, z)
@@ -283,16 +304,14 @@ def cart(u, v):
 # ---------------------------------------------------------------- tung cong trinh
 def FRTC():
     B.yard(3, 3)
-    # thap phu phia sau
-    tower(.36, .42, .22, 66, 36); tower(2.64, .42, .22, 66, 36)
-    # than lau dai rong va mai doc cao
-    block(.34, .55, 2.66, 1.6, 58)
-    roof(.34, .55, 2.66, 1.6, 61, 102, 'u')
-    for u in (.76, 2.24): dormer(u, 1.58, 62, .12)
-    for u in (.62, .86, 2.14, 2.38):
+    # than lau dai va mai doc cao
+    block(.56, .5, 2.44, 1.6, 58)
+    roof(.56, .5, 2.44, 1.6, 61, 102, 'u')
+    for u in (.78, 2.22): dormer(u, 1.58, 62, .12)
+    for u in (.66, .9, 2.1, 2.34):
         B.window('v', 1.6, u, 14, .11, 14, 'fcap'); B.window('v', 1.6, u, 36, .11, 14, 'fcap')
-    for s in (.82, 1.14): B.window('u', 2.66, s, 14, .11, 14, 'fcap'); B.window('u', 2.66, s, 36, .11, 14, 'fcap')
-    for u in (.62, 2.38): B.chimney(u, .72, 76, 116, .085)
+    for u in (.86, 2.14): B.chimney(u, .66, 78, 118, .085)
+    tower(.5, .36, .2, 66, 34); tower(2.62, .42, .2, 66, 34)
     # toa giua co dong ho
     block(1.06, 1.1, 1.94, 1.9, 94)
     roof(1.06, 1.1, 1.94, 1.9, 97, 148, 'v', over=.06)
@@ -306,17 +325,20 @@ def FRTC():
     B.window('u', 1.94, 1.74, 44, .1, 15, 'fcap'); B.window('u', 1.94, 1.74, 70, .1, 13, 'fcap')
     B.cyl(1.5, 1.5, .03, 146, 160, 'gold', 6); B.flag(1.5, 1.5, 158, 16)
     for u, v in ((1.06, 1.9), (1.94, 1.9), (1.94, 1.1)): pinnacle(u, v, 97, 34, .085)
-    # thap tron hai ben mat tien
-    tower(.28, 1.6, .23, 54, 36, True); tower(2.72, 1.6, .23, 54, 36, True)
     # hien cot, mai bat, bac them
     for u in (1.12, 1.36, 1.64, 1.88): B.cyl(u, 2.24, .045, 8, 27, 'fcap', 8)
     B.box(1.06, 1.9, 1.94, 2.3, 0, 8, 'fstone2'); B.box(1.07, 1.9, 1.93, 2.3, 27, 30, 'fcap')
     B.awning('v', 1.9, 1.07, 1.93, 38, .42, 7)
     B.arch('v', 1.9, 1.5, 8, .32, 19, 'fcap', 'timber'); B.steps(1.22, 1.78, 2.3, 4)
-    for u in (.74, 2.26): B.banner('v', 1.62, u, 8, .15, 28)
+    # hai thap tron dung sat hai dau mat tien
+    tower(.3, 1.6, .24, 72, 44, True); tower(2.72, 1.58, .24, 72, 44, True)
+    # tuong hoa vien hai goc truoc, tru co chop
+    for a, b in ((.1, .86), (2.14, 2.9)):
+        B.wall_run(a, 2.8, b, 2.9, 8)
+    for u in (.14, .9, 2.1, 2.86): B.post(u, 2.85, 14)
     for u, v in ((.62, 2.5), (2.38, 2.5)):
         B.cyl(u, v, .15, 0, 6, 'fstone2', 10); B.cone(u, v, .13, 5, 24, 'grass2', 9); B.cone(u, v, .09, 14, 30, 'grass', 9)
-    B.barrel(2.72, 2.2); B.crate(2.7, 2.5, .09, 0, 9); ivy('u', 2.66, 1.0, 40)
+    B.barrel(2.72, 2.2); B.crate(2.7, 2.5, .09, 0, 9); ivy('u', 2.5, 1.35, 40)
 
 
 def FRST():
@@ -340,7 +362,6 @@ def FRST():
 
 def FRLM():
     B.yard(2, 2)
-    # xuong cua khung go mo, mai da den
     block(.18, .16, 1.34, .52, 30)
     for u in (.2, .74, 1.34):
         B.beam((u, 1.22, 0), (u, 1.22, 34), 4); B.beam((u, .5, 30), (u, 1.22, 34), 3)
@@ -361,7 +382,13 @@ def FRLM():
     B.beam((1.34, .82, 29), (1.82, .82, 29), 3.4, 'iron')
     # dong go
     logpile(.5, 1.34, 1.46, 3)
-    B.crate(.22, 1.5, .1, 0, 9); B.barrel(.28, 1.76); B.flag(.2, .2, 40, 30)
+    # nha kho da nho ben trai co mai rieng, van xe, goc cay co riu
+    block(.06, .62, .44, 1.24, 40)
+    roof(.06, .62, .44, 1.24, 43, 66, 'v')
+    B.window('v', 1.24, .25, 20, .11, 12, 'fcap'); B.chimney(.14, .74, 50, 84, .065)
+    planks(.08, 1.42, .42, 1.66, 3); stump_axe(.24, 1.82)
+    B.crate(1.72, 1.76, .1, 0, 9); B.sack(1.5, 1.8); B.flag(.25, .68, 60, 18)
+    ivy('v', 1.24, .12, 34)
 
 
 def FRWH():
@@ -432,7 +459,22 @@ def FRBS():
     B.cyl(1.62, 1.06, .15, 0, 10, 'wood', 12); B.cyl(1.62, 1.06, .12, 10, 10.6, 'water', 12)
     B.wheel('v', 1.72, .38, 12, 10, 8, 3, 'stone2'); B.beam((.24, 1.72, 0), (.38, 1.72, 12), 2.4); B.beam((.52, 1.72, 0), (.38, 1.72, 12), 2.4)
     for u in (1.62, 1.72, 1.82): B.beam((u, 1.44, 0), (u + .02, 1.34, 28), 1.6, 'iron'); B.cone(u + .02, 1.34, .03, 28, 34, 'fcap', 5)
-    B.barrel(.2, 1.4); B.crate(1.76, 1.72, .1, 0, 8)
+    # thap canh than ben trai, gia khien, mong ngua, bang hieu, dong than
+    tower(.22, 1.44, .17, 56, 34, True)
+    for u in (1.1, 1.34): shield('v', .52, u, 25)
+    for s in (.7, .96): shield('u', 1.5, s, 22, 5)
+    for k in range(4): disc('u', .46, .6 + k * .13, 24, 2.6, 'iron', .04); disc('u', .46, .6 + k * .13, 24, 1.3, 'dark', .055)
+    B.beam((1.86, .62, 0), (1.86, .62, 40), 2.8, 'timber'); B.beam((1.86, .62, 38), (1.86, .9, 38), 2, 'timber')
+    B.box(1.845, .68, 1.875, .88, 22, 34, 'shutter'); B.box(1.876, .72, 1.884, .84, 26, 30, 'gold')
+    for _ in range(26):
+        rng = random.Random(_ * 13 + 5)
+        u, v = 1.7 + rng.uniform(-.14, .14), .28 + rng.uniform(-.12, .12)
+        B.cone(u, v, rng.uniform(.04, .07), 1, rng.uniform(4, 11), 'dark', 5)
+    for k in range(9):                                        # tan lua bay len tu lo
+        rng = random.Random(k * 7 + 2)
+        u, v, z = .92 + rng.uniform(-.14, .14), .92 + rng.uniform(0, .1), 6 + rng.random() * 14
+        B.box(u - .008, v - .008, u + .008, v + .008, z, z + 1.4, 'fire')
+    ivy('u', 1.5, .3, 30)
 
 
 def FRUN():
