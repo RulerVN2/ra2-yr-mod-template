@@ -47,9 +47,9 @@ def tower_shield(b, c):
 
 
 def battle_axe(b, R, pitch):
-    d = polar(pitch); head = R + d * 9.5; side = V(-d.z, 0, d.x)
-    b.tube(R - d * 2.6, head + d * 1.8, .75, .75, 'shaft', n=6); b.ball(R - d * 2.8, .9, .9, .9, 'gold', n=6)
-    b.slab([head - d * 1.0, head + d * 1.2, head + d * 3.6 + side * 4.8, head + side * 5.6, head - d * 3.4 + side * 4.4], (0, 1.0, 0), 'blade')
+    d = polar(pitch); head = R + d * 11; side = V(-d.z, 0, d.x)
+    b.tube(R - d * 3, head + d * 2.2, .9, .9, 'shaft', n=6); b.ball(R - d * 3.2, 1.2, 1.2, 1.2, 'gold', n=6)
+    b.slab([head - d * 1.2, head + d * 1.5, head + d * 4.6 + side * 6.0, head + side * 7.2, head - d * 4.4 + side * 5.6], (0, 1.2, 0), 'blade')
     b.tube(head, head - side * 3.0, .9, .15, 'steel', n=5)                   # mo nhon sau luoi
     b.tube(head - d * 1.2, head + d * 1.2, 1.15, 1.15, 'iron', n=8)
 
@@ -63,11 +63,11 @@ def weapon(b, code, j, L, R, info):
         battle_axe(b, R, info['pitch'])
         tower_shield(b, L + V(1.8, .4, .2) if not j['prone'] else V(10.5, 3.8, 5.2))
     elif code == 'frtx':                                     # riu nem hai luoi
-        d = polar(info['pitch']); head = R + d * 8.5; side = V(-d.z, 0, d.x)
-        b.tube(R - d * 2.5, head + d * 1.5, .7, .7, 'shaft', n=6)
+        d = polar(info['pitch']); head = R + d * 10; side = V(-d.z, 0, d.x)
+        b.tube(R - d * 3, head + d * 1.8, .85, .85, 'shaft', n=6); b.ball(head, 1.4, 1.4, 1.4, 'gold', n=6)
         for k in (-1, 1):
-            b.slab([head - d * .9, head + d * .9, head + d * 2.8 + side * (k * 4.4), head + side * (k * 5.0), head - d * 2.8 + side * (k * 4.4)],
-                   (0, .9, 0), 'blade')
+            b.slab([head - d * 1.1, head + d * 1.1, head + d * 3.8 + side * (k * 5.6), head + side * (k * 6.6), head - d * 3.8 + side * (k * 5.6)],
+                   (0, 1.1, 0), 'blade')
     else:
         base_weapon(b, LIKE.get(code, code), j, L, R, info)
 

@@ -18,12 +18,12 @@ from mathutils import Vector, Matrix
 from make_hud_xoviet import ghi_shp
 
 B.STYLE.update(
-    steel=((168, 178, 192), None, None, .12), mail=((104, 110, 122), None, None, .45),
-    skin=((226, 168, 124), None, None, .05), leather=((104, 66, 38), None, None, .2), hose=((66, 58, 62), None, None, .15),
-    boot=((46, 34, 26), None, None, .1), green=((86, 112, 56), None, None, .2), tan=((172, 128, 76), None, None, .2),
+    steel=((176, 186, 204), None, None, .1), mail=((92, 98, 112), None, None, .6),
+    skin=((226, 168, 124), None, None, .05), leather=((88, 52, 28), None, None, .35), hose=((66, 58, 62), None, None, .15),
+    boot=((46, 34, 26), None, None, .1), green=((86, 112, 56), None, None, .2), tan=((176, 126, 70), None, None, .35),
     horse=((132, 82, 44), None, None, .22), mane=((40, 28, 22), None, None, .15), black=((34, 32, 36), None, None, .08),
-    white=((232, 226, 208), None, None, .08), shaft=((150, 108, 62), None, None, .12), blade=((214, 222, 232), None, None, .05),
-    brass=((214, 166, 62), None, None, .08), hat=((74, 44, 30), None, None, .2), flash=((255, 190, 60), None, None, .5),
+    white=((232, 226, 208), None, None, .08), shaft=((170, 118, 64), None, None, .3), blade=((214, 222, 232), None, None, .05),
+    brass=((238, 188, 60), None, None, .06), hat=((74, 44, 30), None, None, .2), flash=((255, 190, 60), None, None, .5),
     smoke=((168, 164, 158), None, None, .4), sail=((226, 214, 184), None, None, .12), hull=((140, 92, 50), (84, 54, 30), (30, 3), .2),
     deck=((182, 140, 88), (120, 90, 56), (4, 30), .15), rope=((96, 78, 54), None, None, 0))
 SHINY = dict(steel=(.55, .38), blade=(.7, .28), brass=(.6, .35), mail=(.4, .5))
@@ -207,7 +207,9 @@ def torso(b, j, body, skirt=None, belt='leather', shoulders=None):
         down = (p - c).normalized()
         b.tube(lerp(p, c, .15), p + down * 4.6, 3.2, 4.4, skirt, n=10, caps=False, smooth=False)
     if shoulders:
-        for side in 'LR': b.ball(j['sh' + side] + V(0, 0, .5), 2.3, 2.3, 1.9, shoulders)
+        for side, k in (('L', 1), ('R', -1)):
+            b.ball(j['sh' + side] + V(0, k * .4, .7), 2.9, 2.9, 2.2, shoulders)
+            if shoulders == 'steel': b.ball(j['sh' + side] + V(0, k * .5, 2.6), .9, .9, .9, 'brass', n=6)
     b.limb(j['chest'], j['neck'], 1.6, 1.4, 'skin')
 
 
@@ -222,23 +224,27 @@ def helm(b, j, kind):
     h = j['head']
     if kind == 'kettle':                                   # mu vanh rong
         face(b, j)
-        b.ball(h + V(-.2, 0, 1.5), 3.0, 3.0, 2.4, 'steel')
-        b.tube(h + V(-.2, 0, 1.1), h + V(-.2, 0, 1.9), 4.6, 3.0, 'steel', n=12, caps=False, smooth=False)
+        b.ball(h + V(-.2, 0, 1.7), 3.2, 3.2, 2.8, 'steel')
+        b.tube(h + V(-.2, 0, 1.1), h + V(-.2, 0, 2.1), 5.4, 3.2, 'steel', n=12, caps=False, smooth=False)
+        b.tube(h + V(-.2, 0, 2.1), h + V(-.2, 0, 2.9), 3.3, 3.2, 'brass', n=10, caps=False, smooth=False)
     elif kind == 'great':                                  # mu kin co khe nhin
-        b.tube(h + V(0, 0, -2.2), h + V(0, 0, 2.6), 3.05, 2.9, 'steel', n=10)
-        b.ball(h + V(0, 0, 2.6), 2.9, 2.9, 1.4, 'steel')
-        b.box(h + V(2.9, 0, .5), .6, 3.6, .8, 'black'); b.box(h + V(3.0, 0, 1.6), .6, .7, 2.6, 'brass')
+        b.tube(h + V(0, 0, -2.4), h + V(0, 0, 3.0), 3.4, 3.2, 'steel', n=10)
+        b.ball(h + V(0, 0, 3.0), 3.2, 3.2, 1.8, 'steel')
+        b.box(h + V(3.2, 0, .5), .7, 4.2, .9, 'black'); b.box(h + V(3.3, 0, 1.2), .6, .9, 3.8, 'brass')
+        b.tube(h + V(0, 0, 2.4), h + V(0, 0, 3.3), 3.4, 3.4, 'brass', n=10, caps=False, smooth=False)
     elif kind == 'sallet':
         face(b, j)
         b.ball(h + V(-.7, 0, 1.3), 3.5, 3.1, 2.6, 'steel'); b.ball(h + V(-3, 0, -.2), 1.8, 2.6, 1.3, 'steel', n=8)
     elif kind == 'hood':
         face(b, j)
-        b.ball(h + V(-.8, 0, .7), 3.2, 3.2, 3.1, 'green'); b.limb(h + V(-2.4, 0, .6), h + V(-4.2, 0, -2), 1.9, .5, 'green')
+        b.ball(h + V(-1.0, 0, 1.1), 3.7, 3.7, 3.3, 'team'); b.limb(h + V(-2.8, 0, 1.0), h + V(-5.6, 0, -2.6), 2.3, .4, 'team')
+        b.limb(h + V(-.4, 2.6, 3.2), h + V(-5.4, 3.6, 8.6), 1.1, .2, 'white')
     elif kind == 'hat':
         face(b, j)
-        b.tube(h + V(0, 0, 1.7), h + V(0, 0, 2.4), 4.6, 4.4, 'hat', n=12)
-        b.ball(h + V(0, 0, 2.9), 2.9, 2.9, 2.0, 'hat')
-        b.limb(h + V(-1, 2.4, 3), h + V(-4.5, 3, 6), .9, .3, 'white')
+        b.tube(h + V(0, 0, 1.7), h + V(0, 0, 2.5), 5.8, 5.4, 'hat', n=12)
+        b.ball(h + V(0, 0, 3.1), 3.1, 3.1, 2.4, 'hat')
+        b.tube(h + V(0, 0, 2.5), h + V(0, 0, 3.4), 3.2, 3.2, 'team', n=10, caps=False)
+        b.limb(h + V(-1, 2.6, 3.6), h + V(-4.6, 3.6, 8.4), 1.5, 1.2, 'white'); b.limb(h + V(-4.6, 3.6, 8.4), h + V(-8, 4, 6.6), 1.2, .2, 'white')
     elif kind == 'cap':
         face(b, j)
         b.ball(h + V(-.2, 0, 1.7), 3.1, 3.0, 2.0, 'team'); b.box(h + V(2.7, 0, 1.5), 1.8, 3.6, .7, 'team')
@@ -266,22 +272,26 @@ def plume(b, j, m='team'):
 
 def pickaxe(b, R, pitch):
     d = polar(pitch)
-    head = R + d * 9.5
-    b.tube(R - d * 2.5, head, .75, .75, 'shaft', n=6)
+    head = R + d * 11
+    b.tube(R - d * 3, head, .9, .9, 'shaft', n=6)
     side = V(-d.z, 0, d.x)
-    b.tube(head - side * 5.5 - d * 1.5, head, .35, 1.6, 'steel', n=6); b.tube(head, head + side * 5.5 - d * 1.5, 1.6, .35, 'steel', n=6)
+    b.tube(head - side * 6.8 - d * 2, head, .4, 2.0, 'steel', n=6); b.tube(head, head + side * 6.8 - d * 2, 2.0, .4, 'steel', n=6)
+    b.ball(head, 1.4, 1.6, 1.4, 'brass', n=6)
 
 
 def kite_shield(b, c, face_dir='front'):
     f, l, z = c
+    def rim(pts, off):
+        for i in range(len(pts)): b.tube(pts[i] + off, pts[(i + 1) % len(pts)] + off, .5, .5, 'brass', n=4)
     if face_dir == 'side':
         pts = [V(f - 3, l, z + 4), V(f + 3, l, z + 4), V(f + 2.6, l, z - .5), V(f, l, z - 5), V(f - 2.6, l, z - .5)]
-        b.slab(pts, (0, 1.0, 0), 'team')
-        b.box(V(f, l + 1.1, z - .2), .9, .4, 7.6, 'white'); b.box(V(f, l + 1.1, z + 1.4), 5.2, .4, .9, 'white')
+        b.slab(pts, (0, 1.0, 0), 'team'); rim(pts, V(0, 1.1, 0))
+        b.box(V(f, l + 1.2, z - .2), 1.0, .4, 7.6, 'white'); b.box(V(f, l + 1.2, z + 1.4), 5.2, .4, 1.0, 'white')
     else:
-        pts = [V(f, l - 3.6, z + 4.4), V(f, l + 3.6, z + 4.4), V(f, l + 3.2, z - .5), V(f, l, z - 5.6), V(f, l - 3.2, z - .5)]
-        b.slab(pts, (1.0, 0, 0), 'team')
-        b.box(V(f + 1.1, l, z - .2), .4, .9, 7.6, 'white'); b.box(V(f + 1.1, l, z + 1.4), .4, 5.2, .9, 'white')
+        pts = [V(f, l - 4.3, z + 5.2), V(f, l, z + 6.4), V(f, l + 4.3, z + 5.2), V(f, l + 3.8, z - 1.4), V(f, l, z - 7.8), V(f, l - 3.8, z - 1.4)]
+        b.slab(pts, (1.0, 0, 0), 'team'); rim(pts, V(1.1, 0, 0))
+        b.box(V(f + 1.2, l, z - .4), .4, 1.1, 10.2, 'white'); b.box(V(f + 1.2, l, z + 1.6), .4, 6.4, 1.1, 'white')
+        b.ball(V(f + 1.6, l, z + 1.6), .9, 1.0, 1.0, 'brass', n=8)
 
 
 # ---------------------------------------------------------------- tung linh
@@ -358,25 +368,28 @@ def weapon(b, code, j, L, R, info):
         pickaxe(b, R, info['pitch'])
     elif code == 'enls':
         d = polar(info['pitch'])
-        b.tube(R - d * 1.8, R + d * .6, .65, .65, 'leather'); b.ball(R - d * 2.1, .9, .9, .9, 'brass', n=6)
-        b.tube(R + d * .8 + V(0, -2.3, 0), R + d * .8 + V(0, 2.3, 0), .6, .6, 'brass')
-        b.tube(R + d * 1.1, R + d * 10.5, 1.0, .75, 'blade', n=6, smooth=False); b.tube(R + d * 10.5, R + d * 13, .75, .05, 'blade', n=6)
+        side = V(-d.z, 0, d.x)
+        b.tube(R - d * 2.6, R + d * .8, .8, .8, 'leather'); b.ball(R - d * 3.0, 1.2, 1.2, 1.2, 'brass', n=6)
+        b.tube(R + d * 1.0 - side * 3.4, R + d * 1.0 + side * 3.4, .75, .75, 'brass')
+        b.slab([R + d * 1.6 - side * 1.25, R + d * 14.5 - side * 1.05, R + d * 18, R + d * 14.5 + side * 1.05, R + d * 1.6 + side * 1.25], (0, 1.1, 0), 'blade')
         kite_shield(b, L + V(1.6, .2, .2) if not j['prone'] else V(10.5, 3.5, 4.5))
     elif code == 'enlb':
         f, l, z = L
         def limbpt(k):                                      # than cung cong
-            bend = 3.0 if info['draw'] else 2.2
-            return V(f - bend * 1.3 * k * k, l, z + 12 * k)
-        for i in range(-5, 5):
-            b.tube(limbpt(i / 5), limbpt((i + 1) / 5), .9 - abs(i + .5) / 5 * .3, .9 - abs(i + 1.5) / 6 * .3, 'shaft', n=6)
-        mid = R if info['draw'] else V(f - 3.4, l, z)
+            bend = 3.6 if info['draw'] else 2.8
+            return V(f - bend * 1.4 * k * k + 1.4 * abs(k) ** 6, l, z + 16 * k)
+        for i in range(-7, 7):
+            b.tube(limbpt(i / 7), limbpt((i + 1) / 7), 1.15 - abs(i + .5) / 7 * .45, 1.15 - abs(i + 1.5) / 8 * .45, 'shaft', n=6)
+        for k in (-1, 1): b.ball(limbpt(k), .9, .9, 1.2, 'brass', n=6)
+        mid = R if info['draw'] else V(f - 4.6, l, z)
         b.tube(limbpt(1), mid, .28, .28, 'white', n=4); b.tube(mid, limbpt(-1), .28, .28, 'white', n=4)
         if info['draw']:
             tip = V(f + 2.5, l, z + .1)
             b.tube(R, tip, .38, .38, 'shaft', n=5); b.tube(tip, tip + V(1.8, 0, 0), .8, .05, 'blade', n=4)
             b.box(R + V(.8, 0, 0), 1.6, .3, 1.5, 'white')
         q = c + V(-3.6, -2.2, -1)                           # ong ten sau lung
-        b.tube(q + V(0, 1, -4), q + V(-.8, -1.2, 3.5), 1.5, 1.7, 'leather', n=8)
+        b.tube(q + V(0, 1, -4.5), q + V(-.8, -1.2, 3.5), 1.9, 2.3, 'leather', n=8)
+        b.tube(q + V(-.7, -1.0, 2.7), q + V(-.8, -1.2, 3.7), 2.4, 2.4, 'brass', n=8)
         for k in (-1, 0, 1):
             b.tube(q + V(-.8, -1.2 + k * .8, 3.5), q + V(-1.1, -1.7 + k, 6.2), .3, .3, 'shaft', n=4)
             b.box(q + V(-1.1, -1.7 + k, 6.0), 1.0, .5, 1.3, 'white')
@@ -385,15 +398,17 @@ def weapon(b, code, j, L, R, info):
         if code == 'enxb':
             b.tube(butt, tip, 1.0, .75, 'shaft', n=6)
             for k in (-1, 1):
-                mid, end = tip + V(-.6, k * 3.4, .2), tip + V(-2.4, k * 6.0, .2)
-                b.tube(tip, mid, .75, .65, 'steel', n=6); b.tube(mid, end, .65, .35, 'steel', n=6)
+                mid, end = tip + V(-.6, k * 4.6, .2), tip + V(-3.0, k * 8.2, .2)
+                b.tube(tip, mid, 1.05, .9, 'steel', n=6); b.tube(mid, end, .9, .5, 'steel', n=6); b.ball(end, .8, .8, .8, 'brass', n=6)
                 b.tube(end, butt + d * 5, .25, .25, 'white', n=4)
             b.tube(butt + d * 5, tip + d * 2.2, .35, .35, 'blade', n=4)
         else:
             b.tube(butt, butt + d * 5, 1.35, .9, 'shaft', n=6); b.tube(butt + d * 4, tip, .85, .8, 'shaft', n=6)
             b.tube(butt + d * 4 + V(0, 0, .7), tip + d * 3 + V(0, 0, .7), .65, .65, 'black', n=8)
             b.tube(tip + d * 2.4 + V(0, 0, .7), tip + d * 3.2 + V(0, 0, .7), .95, .95, 'brass', n=8)
-            muzzle = tip + d * 3.4 + V(0, 0, .7)
+            b.tube(tip + d * 3 + V(0, 0, .7), tip + d * 6.5 + V(0, 0, .7), .7, .75, 'black', n=8)
+            for s in (6, 10): b.tube(butt + d * s + V(0, 0, .5), butt + d * (s + 1) + V(0, 0, .5), 1.15, 1.15, 'brass', n=8)
+            muzzle = tip + d * 6.8 + V(0, 0, .7)
             if info['flash']:
                 b.ball(muzzle + d * 2, 2.8, 1.7, 1.7, 'flash', smooth=False, n=7); b.ball(muzzle + d * 4.6, 1.8, .7, .7, 'flash', n=6)
             if info['smoke']:
@@ -402,15 +417,18 @@ def weapon(b, code, j, L, R, info):
             b.box(c + V(2.6, 2.4, -5), 1.2, 1.6, 2.0, 'leather')
     elif code == 'enbm':
         base, d = info['base'], info['d']
-        b.tube(base - d * 8, base + d * 13, .6, .6, 'shaft', n=6)
-        head = base + d * 13; side = V(-d.z, 0, d.x)
-        b.slab([head + side * .5, head + d * 2.5 + side * 3.2, head + d * 5 + side * 2.4, head + d * 4 + side * .4], (0, .7, 0), 'blade')
-        b.slab([head - side * .5, head + d * 1.6 - side * 2.6, head + d * 2.2 - side * .5], (0, .7, 0), 'blade')
-        b.tube(head + d * 3.4, head + d * 7.4, .6, .05, 'blade', n=4)
+        b.tube(base - d * 9, base + d * 15, .75, .75, 'shaft', n=6)
+        head = base + d * 15; side = V(-d.z, 0, d.x)
+        b.slab([head + side * .6, head + d * 2.4 + side * 4.8, head + d * 6.6 + side * 3.8, head + d * 5 + side * .5], (0, .9, 0), 'blade')
+        b.slab([head - side * .6, head + d * 1.6 - side * 4.0, head + d * 2.8 - side * .6], (0, .9, 0), 'blade')
+        b.tube(head + d * 4, head + d * 10, .85, .05, 'blade', n=4)
+        b.tube(head - d * 1.4, head + d * .4, 1.3, 1.3, 'brass', n=6)
+        b.limb(head - d * 1.8, head - d * 4.2 - side * 1.2, 1.4, .3, 'team')
     elif code == 'eneg':
-        d = polar(info['pitch']); head = R + d * 5.4
-        b.tube(R - d * 1.4, head, .55, .55, 'shaft', n=6)
-        side = V(-d.z, 0, d.x); b.tube(head - side * 2.2, head + side * 2.2, 1.35, 1.35, 'steel', n=8)
+        d = polar(info['pitch']); head = R + d * 7
+        b.tube(R - d * 2, head, .7, .7, 'shaft', n=6)
+        side = V(-d.z, 0, d.x); b.tube(head - side * 3.2, head + side * 3.2, 1.9, 1.9, 'steel', n=8)
+        b.tube(head - side * .7, head + side * .7, 2.1, 2.1, 'brass', n=8)
         box = L + V(.3, .4, -2.4)                            # hop do nghe
         b.box(box, 4.6, 2.6, 3.0, 'tan'); b.box(box + V(0, 0, 1.7), 4.9, 2.9, .6, 'team'); b.box(box + V(0, 0, 2.7), 2.4, .5, .5, 'black')
 
@@ -422,21 +440,37 @@ def soldier(code, j, act, t, b):
     if code == 'envil':
         torso(b, j, 'tan', skirt='leather', belt='team'); b.limb(j['sh' + 'L'], j['sh' + 'R'], 1.5, 1.5, 'team')
         face(b, j); h = j['head']
-        b.tube(h + V(0, 0, 1.6), h + V(0, 0, 2.3), 4.0, 3.7, 'shaft', n=12); b.ball(h + V(0, 0, 2.9), 2.8, 2.8, 2.0, 'shaft')
-        sleeve = 'tan'; glove = 'skin'
+        b.tube(h + V(0, 0, 1.6), h + V(0, 0, 2.4), 5.6, 5.0, 'shaft', n=12); b.ball(h + V(0, 0, 3.0), 2.9, 2.9, 2.2, 'shaft')
+        b.tube(h + V(0, 0, 2.4), h + V(0, 0, 3.2), 3.0, 3.0, 'team', n=10, caps=False)
+        b.tube(c + V(-3.8, -3.6, -1), c + V(-3.8, 3.6, -1), 1.8, 1.8, 'white', n=8)
+        sleeve = 'white'; glove = 'skin'
     elif code == 'enls':
         cape(b, j, math.sin(t) if act == 'walk' else 0)
-        torso(b, j, 'team', skirt='mail', shoulders='steel'); lions(b, c + V(0, 0, -2), 3.7, .9)
-        helm(b, j, 'great'); plume(b, j); sleeve = 'mail'; glove = 'steel'
+        torso(b, j, 'team', skirt='mail', shoulders='steel'); lions(b, c + V(0, 0, -2), 3.8, 1.15)
+        helm(b, j, 'great'); plume(b, j)
+        h = j['head']; b.limb(h + V(0, 0, 4.4), h + V(-1.6, 0, 8.6), 1.9, 2.0, 'team'); b.limb(h + V(-1.6, 0, 8.6), h + V(-6.4, 0, 6.2), 2.0, .6, 'team')
+        sleeve = 'mail'; glove = 'steel'
     elif code == 'enlb':
-        torso(b, j, 'green', skirt='team', shoulders='green'); helm(b, j, 'hood'); sleeve = 'team'; glove = 'leather'
+        torso(b, j, 'green', skirt='green', shoulders='leather'); b.tube(c + V(3.4, 3.6, 1.6), p + V(2.8, -3.2, 1.2), 1.1, 1.1, 'team', n=6)
+        b.tube(p + V(0, 0, .6), p + V(0, 0, 2.0), 3.8, 3.8, 'brass', n=10, caps=False, smooth=False)
+        helm(b, j, 'hood'); sleeve = 'white'; glove = 'leather'
     elif code == 'enxb':
         torso(b, j, 'team', skirt='team', shoulders='steel'); lions(b, c + V(0, 0, -2), 3.7, .75)
-        helm(b, j, 'sallet'); cape(b, j, math.sin(t) if act == 'walk' else 0); sleeve = 'mail'; glove = 'leather'
+        helm(b, j, 'sallet'); h = j['head']; b.limb(h + V(-.6, 0, 3.6), h + V(-4.4, 0, 6.4), 1.4, .6, 'team')
+        if not j['prone']:                                    # khien pavise deo lung
+            q = c + V(-4.6, 0, -1.6)
+            pts = [q + V(0, -4.6, 5.4), q + V(0, 0, 7.4), q + V(0, 4.6, 5.4), q + V(0, 4.6, -7), q + V(0, -4.6, -7)]
+            b.slab(pts, (-1.2, 0, 0), 'team')
+            for i in range(len(pts)): b.tube(pts[i] + V(-1.3, 0, 0), pts[(i + 1) % len(pts)] + V(-1.3, 0, 0), .55, .55, 'brass', n=4)
+            b.box(q + V(-1.6, 0, -.4), .4, 1.4, 10, 'white')
+        sleeve = 'mail'; glove = 'leather'
     elif code == 'enaq':
         torso(b, j, 'leather', skirt='team', shoulders='steel'); b.ball(c + V(1.2, 0, -.6), 2.9, 3.6, 3.4, 'steel')
         b.tube(c + V(3.6, 3.4, 1.4), p + V(2.8, -3.2, 1.6), .8, .8, 'team', n=6)
-        helm(b, j, 'hat'); sleeve = 'team'; glove = 'leather'
+        helm(b, j, 'hat')
+        for i in range(5):                                   # day dan cheo nguc
+            u = i / 4; q = lerp(c + V(3.8, -3.2, 2.2), p + V(3.0, 3.0, 2.4), u); b.ball(q, .8, .8, 1.3, 'white', n=6)
+        sleeve = 'team'; glove = 'leather'
     elif code == 'enbm':
         torso(b, j, 'team', skirt='team', shoulders='steel'); b.box(c + V(3.5, 0, -2.2), .5, 1.2, 6.5, 'white')
         b.box(c + V(3.5, 0, -1), .5, 4.4, 1.2, 'white'); helm(b, j, 'kettle'); sleeve = 'mail'; glove = 'leather'
@@ -444,6 +478,9 @@ def soldier(code, j, act, t, b):
         torso(b, j, 'tan', skirt='leather', belt='team'); b.ball(c + V(-3.4, 0, -1.6), 2.6, 3.4, 3.8, 'leather')
         b.tube(c + V(-3.6, -3.6, 2.4), c + V(-3.6, 3.6, 2.4), 1.4, 1.4, 'white', n=8)
         b.box(c + V(3.2, 0, -3), .8, 4.2, 5.2, 'leather'); b.tube(p + V(0, 0, 3.4), p + V(0, 0, 4.6), 3.6, 3.6, 'team', n=10)
+        for k in (-2.4, .2, 2.8):                             # bo van va thuoc tho sau lung
+            b.tube(c + V(-5.0, k, -6), c + V(-5.0, k * 1.15, 8.5), .8, .8, 'shaft', n=5)
+        b.box(c + V(-5.2, 0, 1), 1.4, 8.4, 1.6, 'leather')
         helm(b, j, 'cap'); sleeve = 'team'; glove = 'leather'
     arm(b, j, 'L', L, sleeve, glove); arm(b, j, 'R', R, sleeve, glove)
     weapon(b, code, j, L, R, info)
@@ -488,7 +525,11 @@ def horse(b, gait, t, act, coat='horse', mane='mane', emblem='cross'):
         if emblem != 'cross': emblem(k, body); continue
         for f in (-6, 4):
             b.box(body + V(f, k * 6.0, -1.4), .9, .4, 4.4, 'white'); b.box(body + V(f, k * 6.0, -.6), 3.2, .4, .9, 'white')
-    if emblem: b.ball(body + V(0, 0, 4.6), 4.6, 3.6, 1.6, 'leather')
+    if emblem:                                               # giap mat ngua va tua
+        b.limb(head + V(.6, 0, 1.2), head + V(4.8, 0, -2.4), 2.0, 1.4, 'steel'); b.ball(head + V(1.4, 0, 2.0), .9, .9, .9, 'brass', n=6)
+        b.limb(head + V(.2, 0, 2.6), head + V(-2.2, 0, 6.4), 1.3, .3, 'team')
+        b.limb(neck + V(1.6, 0, -1.4), neck + V(-1.0, 0, 1.0), 4.0, 3.8, 'team')
+        b.ball(body + V(0, 0, 4.6), 4.6, 3.6, 1.6, 'leather')
     if emblem: b.limb(head + V(3, 0, -1.6), body + V(2, 0, 7), .4, .4, 'black')
     return body
 
@@ -507,7 +548,7 @@ def knight(j, act, t, b, code='enkt'):
         k_['sh' + side] = chest + V(0, k * 4.6, .2); k_['hip' + side] = seat + V(0, k * 2.6, 0)
         k_['knee' + side] = seat + V(4.6, k * 5.8, -2.6); k_['foot' + side] = seat + V(2.6, k * 6.4, -8.4)
     legs_mesh(b, k_, hose='mail', boots='steel', armour=True)
-    torso(b, k_, 'team', skirt='team', shoulders='steel'); lions(b, chest + V(0, 0, -2), 3.7, .9); helm(b, k_, 'great')
+    torso(b, k_, 'team', skirt='team', shoulders='steel'); lions(b, chest + V(0, 0, -2), 3.8, 1.1); helm(b, k_, 'great')
     plume = k_['head'] + V(0, 0, 3.6)
     wave = math.sin(t * 2) if act == 'walk' else 0
     b.limb(plume, plume + V(-2.6, 0, 2.6 + wave * .5), 1.0, 1.7, 'team'); b.limb(plume + V(-2.6, 0, 2.6), plume + V(-6, 0, .6 + wave), 1.7, .5, 'team')
@@ -518,7 +559,8 @@ def knight(j, act, t, b, code='enkt'):
     b.tube(R + d * 2.4, R + d * 4.6, 2.0, .9, 'steel', n=8)
     b.tube(R + d * 20, R + d * 23.5, .95, .05, 'blade', n=4)
     f0 = R + d * 18.5
-    b.slab([f0, f0 - d * 3.4, f0 - d * 1.7 + V(-5.5, 0, -.6)], (0, .6, 0), 'team')
+    b.slab([f0, f0 - d * 5.4, f0 - d * 2.7 + V(-9.5, 0, -1.0)], (0, .8, 0), 'team')
+    b.box(f0 - d * 2.7 + V(-2.6, .6, -.3), 3.2, .3, 1.1, 'brass')
     L = chest + V(3.6, 4.6, -4)
     kite_shield(b, chest + V(.6, 5.6, -2.4), 'side')
     arm(b, k_, 'L', L, 'mail', 'steel'); arm(b, k_, 'R', R, 'mail', 'steel')
@@ -638,10 +680,16 @@ class Renderer:
         cam = s.sc.camera
         s.sc.render.use_persistent_data = True
         B.use_gpu(s.sc)
-        for o in s.sc.collection.objects:                    # nang gat hon cong trinh cho ro khoi nho
-            if o.type == 'LIGHT':
-                o.data.energy *= 1.15
-                if o.data.energy > 2: o.rotation_euler = Vector((.62, .1, 1)).to_track_quat('Z', 'Y').to_euler()     # bong ngan
+        for o in list(s.sc.collection.objects):              # nang gat hon cong trinh cho ro khoi nho
+            if o.type != 'LIGHT': continue
+            if o.data.energy > 2:
+                o.data.energy, o.data.angle, o.data.color = 4.1, math.radians(1.5), (1, .92, .8)
+                o.rotation_euler = Vector((.62, .1, 1)).to_track_quat('Z', 'Y').to_euler()     # bong ngan
+            else: o.data.energy, o.data.color = .55, (.65, .76, 1)
+        rim = bpy.data.lights.new('rim', 'SUN'); rim.energy, rim.color = 1.3, (.85, .9, 1)          # vien sang tach khoi nen
+        o = bpy.data.objects.new('rim', rim); s.sc.collection.objects.link(o)
+        o.rotation_euler = Vector((-.9, -.35, .55)).to_track_quat('Z', 'Y').to_euler()
+        s.sc.world.node_tree.nodes['Background'].inputs[1].default_value = .38
 
     def frame(s):
         # khu nhieu ton gap 20 lan; thu anh tu co gap 3 la du min (render_state tu bat lai sau moi khung)
@@ -658,7 +706,7 @@ class Renderer:
         return body, shadow
 
 
-INF_SIZE, INF_FAT = 1.14, 1.34                              # ty le phong dai kieu bo binh RA2
+INF_SIZE, INF_FAT = 1.22, 1.37                              # ty le phong dai kieu bo binh RA2
 INFANTRY = dict(envil=96, enls=96, enlb=96, enxb=96, eneg=96, enkt=128, enaq=96, enbm=96)
 QUICK = [(f, 'stand', f, 0, 1) for f in (2, 3, 4, 5, 6)] + [(0, 'walk', 4, 1, 6), (0, 'walk', 6, 2, 6), (0, 'fire', 6, 3, 6),
                                                              (0, 'fire', 4, 1, 6), (0, 'fireprone', 6, 3, 6), (0, 'die1', 0, 6, 15),
@@ -671,9 +719,10 @@ def wheel(b, f, l, z, r, spin, spokes=8):
     for i in range(14):
         a0, a1 = 2 * math.pi * i / 14, 2 * math.pi * (i + 1) / 14
         b.tube(pt(a0), pt(a1), 1.25, 1.25, 'leather', n=6)
+        b.tube(pt(a0, 1.14), pt(a1, 1.14), .55, .55, 'steel', n=5)
     for i in range(spokes):
         b.tube(V(f, l, z), pt(spin + 2 * math.pi * i / spokes, .9), .55, .55, 'shaft', n=5)
-    b.ball(V(f, l, z), 1.5, 1.8, 1.5, 'steel', n=8)
+    b.ball(V(f, l, z), 1.7, 2.1, 1.7, 'brass', n=8)
 
 
 def pennant(b, base, height, length, wave, m='team'):
@@ -709,6 +758,14 @@ def wagon(b, half_len, half_w, deck, r, spin):
         b.box(V(-half_len + 1.6 + i * 3.2, 0, deck + 1.6), 2.9, half_w * 2, 1.0, 'shaft' if i % 2 else 'tan')
 
 
+def hang_shield(b, f, l, z, side, s=1.0):
+    """khien nho treo ngoai than xe, thuyen"""
+    pts = [V(f - 3.0 * s, l, z + 2.6 * s), V(f + 3.0 * s, l, z + 2.6 * s), V(f + 2.6 * s, l, z - 1.4 * s), V(f, l, z - 4.4 * s), V(f - 2.6 * s, l, z - 1.4 * s)]
+    b.slab(pts, (0, side * 1.0, 0), 'team')
+    for i in range(5): b.tube(pts[i] + V(0, side * 1.1, 0), pts[(i + 1) % 5] + V(0, side * 1.1, 0), .42, .42, 'brass', n=4)
+    b.box(V(f, l + side * 1.2, z - .4 * s), .8, .4, 5.4 * s, 'white'); b.box(V(f, l + side * 1.2, z + .9 * s), 3.8 * s, .4, .8, 'white')
+
+
 def smithy(b, anim, k):
     spin = -math.pi / 2 / 4 * k if anim == 'walk' else 0
     jolt = (.5 if k % 2 else 0) if anim == 'walk' else 0
@@ -717,7 +774,7 @@ def smithy(b, anim, k):
     z = 11.6 + jolt
     for side in (-1, 1):
         b.box(V(-1, side * 7.8, z + 2), 22, 1.0, 4.2, 'team'); b.box(V(-1, side * 8.4, z + 3.6), 22, .5, .9, 'brass')
-        for f in (-9, -1, 7): b.box(V(f, side * 8.4, z + 2), 1.1, .5, 4.4, 'leather')
+        for f in (-9, -1, 7): hang_shield(b, f, side * 8.6, z + 2, side, .9)
     pot = V(7, 0, z)
     tip = keys(t, 0, -.15, .5, .7, .4, 0) if anim == 'fire' else 0
     mouth = pot + V(math.sin(tip) * 7, 0, math.cos(tip) * 7)
@@ -756,6 +813,11 @@ def trebuchet(b, anim, k):
         b.tube(V(-4, side * 7.2, z + 9), V(6.5, side * 7.2, z + 9), 1.0, 1.0, 'leather', n=6)
         b.box(V(1, side * 8.6, z + 2), 24, 1.0, 3.6, 'team'); b.box(V(1, side * 9.2, z + 3.4), 24, .5, .8, 'brass')
     b.tube(pivot + V(0, -7.5, 0), pivot + V(0, 7.5, 0), 1.5, 1.5, 'steel', n=8)
+    for side in (-1, 1):
+        for f in (-11, -1, 9): hang_shield(b, f, side * 10.2, z + 2.4, side)
+        for f in (-9, 11):                                   # dai sat om cot
+            for u in (.3, .65): b.ball(V(f, side * 8, z).lerp(pivot + V(0, side * 6, 0), u), 1.9, 1.9, 1.1, 'black', n=8)
+        b.tube(V(-9, side * 7.6, z + 4), V(6, side * 6.6, z + 17), .8, .8, 'shaft', n=6)
     ang = keys(t, 203, 185, 135, 88, 58, 120) if anim == 'fire' else 203
     d = polar(ang)
     long_end, short_end = pivot + d * 23, pivot - d * 8.5
@@ -803,6 +865,10 @@ def hull(b, half_len, beam, height, lift):
             b.tube(V(*mid(s0)), V(*mid(s1)), .7, .7, 'leather', n=5)
         strip(lambda s: (s[0] * .86, 0, s[3]), low, 'hull')
     strip(lambda s: (s[0], -s[1], s[2]), lambda s: (s[0], s[1], s[2]), 'deck')
+    bow = V(half_len, 0, height + lift)                       # dau rong ma vang o mui
+    b.limb(bow + V(-1, 0, -1), bow + V(3.4, 0, 5.4), 2.0, 1.4, 'brass'); b.limb(bow + V(3.4, 0, 5.4), bow + V(7.6, 0, 5.0), 1.9, .8, 'brass')
+    for k in (-1, 1): b.tube(bow + V(3.6, k * 1.0, 6.2), bow + V(1.0, k * 2.2, 9.6), .7, .05, 'team', n=5)
+    b.box(V(-half_len - .6, 0, height + lift * .5), 1.4, 5.0, lift + 5, 'brass')
 
 
 def castle(b, f, length, width, z, h):
@@ -820,6 +886,9 @@ def castle(b, f, length, width, z, h):
 def mast(b, f, z, height, yard_w, sail_h, billow, wave, emblem, flag_len):
     b.tube(V(f, 0, z), V(f, 0, z + height), 1.6, .8, 'shaft', n=8)
     top = z + height - 6
+    if emblem:                                               # choi quan sat
+        b.tube(V(f, 0, top + .6), V(f, 0, top + 4.4), 2.6, 3.8, 'hull', n=10, caps=False, smooth=False)
+        b.tube(V(f, 0, top + 4.0), V(f, 0, top + 5.0), 4.0, 4.0, 'brass', n=10, caps=False)
     cos_, sin_ = math.cos(.55), math.sin(.55)                # xoay xa ngang de nhin ngang van thay buom
 
     def turn(p): return (f + (p[0] - f) * cos_ - p[1] * sin_, (p[0] - f) * sin_ + p[1] * cos_, p[2])
@@ -885,6 +954,9 @@ def ship(b, rose, anim, k):
                         b.ball(V(f - (k - 2), side * (w + 7 + (k - 2) * 2.5), z + (k - 2) * 1.4), r, r, r, 'smoke', smooth=False, n=7)
     else:
         mast(b, -1, height, 42, 14, 21, billow, wave, True, 12)
+        for side in (-1, 1):
+            for i in range(5):
+                f = -13 + i * 6.4; hang_shield(b, f, side * (beam * max(.04, 1 - abs(f / half) ** 2.2) + .9), height + 1.4, side, .75)
         base = V(half * .66, 0, height + 7)
         recoil = keys(k / 5, 0, 0, 3.5, 2.4, 1, 0) if anim == 'fire' else 0
         b.tube(base, base + V(0, 0, 3), 1.4, 1.2, 'leather', n=8)
