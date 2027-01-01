@@ -49,6 +49,17 @@ class England(unittest.TestCase):
             self.assertEqual((x1 - x0 + 1, y1 - y0 + 1), (60, 48), name)
             self.assertEqual((b[3], b[65]), (8, 1), name)          # 256 mau
 
+    def test_economy(self):
+        rules = open(os.path.join(ROOT, 'mod', 'rulesmod.ini'), encoding='utf-8').read()
+        def sec(name):
+            return re.search(r'(?ms)^\[' + name + r'\]\n(.*?)(?=^\[|\Z)', rules)[1]
+        for name in ('ENFM', 'FRFM'):
+            self.assertIn('ProduceCashAmount=20\n', sec(name), name)
+            self.assertIn('ProduceCashDelay=200\n', sec(name), name)
+        for name, slave in (('ENST', 'ENVIL'), ('FRST', 'FRVIL')):
+            for line in ('ResourceDestination=yes', f'Enslaves={slave}', 'SlavesNumber=2'):
+                self.assertIn(line + '\n', sec(name), name)
+
     def test_docks_replace_stock_yard(self):
         rules = open(os.path.join(ROOT, 'mod', 'rulesmod.ini'), encoding='utf-8').read()
         self.assertNotRegex(rules, r'(?m)^Prerequisite=.*GAYARD')

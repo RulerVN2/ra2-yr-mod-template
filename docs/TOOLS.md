@@ -51,7 +51,7 @@ Chuẩn: ô 60x30, tâm khung ảnh là góc trên của nền móng, bảng mà
 ## Kinh tế phe Anh
 
 - Warehouse nuôi 4 dân làng (`ENVIL`) tự đi đào quặng, theo cơ chế Slave Miner.
-- Ruộng (`ENFM`) tự sinh 25 tiền mỗi 150 khung hình, tối đa 5 thửa.
+- Ruộng (`ENFM`, `FRFM`) tự sinh 20 tiền mỗi 200 khung hình, tối đa 5 thửa. Settlement (`ENST`, `FRST`) có 2 dân làng riêng và nhận quặng, đặt cạnh mỏ; vẫn cộng thêm giá trị quặng.
 
 ## Phe Pháp và hai Town Wagon
 
