@@ -40,7 +40,8 @@ class England(unittest.TestCase):
             done = open(os.path.join(folder, name.lower() + '.shp'), 'rb').read()
             mk = open(os.path.join(folder, name.lower() + 'mk.shp'), 'rb').read()
             self.assertEqual(struct.unpack_from('<4H', mk)[1:3], struct.unpack_from('<4H', done)[1:3], name)
-            self.assertEqual(struct.unpack_from('<4H', mk)[3], 50, name)
+            self.assertEqual(struct.unpack_from('<4H', mk)[3], 40, name)
+            self.assertNotIn('Palette=', sec, name)                # dung bang mau chung nhu nha RA2
 
     def test_cameo(self):
         for name in SIZE:

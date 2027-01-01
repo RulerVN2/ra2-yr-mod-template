@@ -65,12 +65,12 @@ Chuẩn: ô 60x30, tâm khung ảnh là góc trên của nền móng, bảng mà
 ```
 
 ```powershell
-.\.venv\Scripts\python tools/england/french_mk.py
+.\.venv\Scripts\python tools/england/french_build.py <unittem.pal> assets/frbuild
 ```
 
 - `french.py` dùng lại khung xương và hoạt ảnh của `units.py`; Man-at-Arms cầm rìu và khiên chữ nhật.
 - Đơn vị Pháp và Town Wagon dùng bảng màu đơn vị chuẩn, không khai `Palette=`.
-- Công trình Pháp là hình vẽ của gói gốc (giữ `Palette=fbl`); `french_mk.py` cắt cảnh xây từ chính hình đó.
+- `french_build.py` dựng 10 công trình Pháp bằng 3D, dùng bảng màu chung (không khai `Palette=`). Hình vẽ cũ của gói gốc ở `art-goc/frbuild/`; `french_mk.py` giờ chỉ còn được `farm_house.py` dùng để cắt cảnh xây.
 - Cameo: `ten_cameo.py` ghi tên lên tranh gốc (lưu ở `art-goc/`).
 
 ## Cảnh thử trong game
