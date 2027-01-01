@@ -687,6 +687,7 @@ class Renderer:
                 o.rotation_euler = Vector((.62, .1, 1)).to_track_quat('Z', 'Y').to_euler()     # bong ngan
             else: o.data.energy, o.data.color = .55, (.65, .76, 1)
         rim = bpy.data.lights.new('rim', 'SUN'); rim.energy, rim.color = 1.3, (.85, .9, 1)          # vien sang tach khoi nen
+        rim.use_shadow = False                                              # khong de vet bong thu hai
         o = bpy.data.objects.new('rim', rim); s.sc.collection.objects.link(o)
         o.rotation_euler = Vector((-.9, -.35, .55)).to_track_quat('Z', 'Y').to_euler()
         s.sc.world.node_tree.nodes['Background'].inputs[1].default_value = .38
@@ -707,7 +708,7 @@ class Renderer:
 
 
 INF_SIZE, INF_FAT = 1.22, 1.37                              # ty le phong dai kieu bo binh RA2
-INFANTRY = dict(envil=96, enls=96, enlb=96, enxb=96, eneg=96, enkt=128, enaq=96, enbm=96)
+INFANTRY = dict(envil=112, enls=112, enlb=112, enxb=112, eneg=112, enkt=144, enaq=112, enbm=112)
 QUICK = [(f, 'stand', f, 0, 1) for f in (2, 3, 4, 5, 6)] + [(0, 'walk', 4, 1, 6), (0, 'walk', 6, 2, 6), (0, 'fire', 6, 3, 6),
                                                              (0, 'fire', 4, 1, 6), (0, 'fireprone', 6, 3, 6), (0, 'die1', 0, 6, 15),
                                                              (0, 'die1', 0, 14, 15)]

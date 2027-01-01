@@ -374,7 +374,7 @@ def town_wagon(b, french, anim, k):
 # ---------------------------------------------------------------- dang ky vao units.py
 U.hands, U.weapon, U.soldier, U.soldier_down, U.knight = hands, weapon, soldier, soldier_down, knight
 U.MOUNTED.update(('frpa', 'frch'))
-U.INFANTRY.update(frma=96, frar=96, frtx=96, frfu=96, frpa=128, frch=144)
+U.INFANTRY.update(frma=112, frar=112, frtx=112, frfu=112, frpa=144, frch=160)
 U.VEHICLES.update(frrm=(208, ram), frbc=(224, bombard), frwg=(256, lambda b, a, k: french_ship(b, False, a, k)),
                   frlc=(288, lambda b, a, k: french_ship(b, True, a, k)),
                   enmcv=(240, lambda b, a, k: town_wagon(b, False, a, k)), frmcv=(240, lambda b, a, k: town_wagon(b, True, a, k)))
