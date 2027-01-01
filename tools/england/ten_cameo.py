@@ -16,7 +16,7 @@ T = importlib.util.module_from_spec(spec); spec.loader.exec_module(T)
 
 BUILDINGS = dict(entc='TOWN CENTER', enlm='LUMBER MILL', enwh='WAREHOUSE', enbr='BARRACKS', enst='SETTLEMENT',
                  enbs='BLACKSMITH', ensw='SIEGE SHOP', enun='UNIVERSITY', engt='GUARD TOWER', ensh='STRONGHOLD')
-UNITS = dict(enls='SWORDSMAN', enlb='LONGBOW', enxb='CROSSBOW', eneg='ENGINEER', enkt='KNIGHT', enaq='ARQUEBUS',
+UNITS = dict(enls='SWORDSMAN', enlb='LONGBOW', enxb='CROSSBOW', enab='ARBALESTER', eneg='ENGINEER', enkt='KNIGHT', enaq='ARQUEBUS',
              enbm='BILLMAN', enww='TREBUCHET', enos='OIL SMITHY', enwc='WAR COG', enmr='MARY ROSE')
 
 
@@ -60,7 +60,10 @@ def main():
         path = f'assets/buildings/{code}ic.pcx'
         save(named(original(path), name), path)
     for code, name in UNITS.items():
-        plain, elite = (original(f'assets/england/{code}{k}.pcx') for k in ('ic', 'ac'))
+        if code == 'enab':                                      # tranh nguoi dung gui, de trong art-goc/
+            plain, elite = french(code + 'ic'), french(code + 'ac')
+        else:
+            plain, elite = (original(f'assets/england/{code}{k}.pcx') for k in ('ic', 'ac'))
         mark = np.abs(elite - plain).sum(2) > 60                 # hai vach tinh nhue
         mark[:24], mark[:, :40] = False, False
         out = named(plain, name)

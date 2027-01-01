@@ -112,7 +112,7 @@ class England(unittest.TestCase):
         sys.path.insert(0, os.path.join(ROOT, 'tools'))
         from make_hud_xoviet import doc_shp
         art = open(os.path.join(ROOT, 'mod', 'artmod.ini'), encoding='utf-8').read()
-        folders = dict(england='envil enls enlb enxb eneg enkt enaq enbm enww enos enwc enmr',
+        folders = dict(england='envil enls enlb enxb enab eneg enkt enaq enbm enww enos enwc enmr',
                        france='frma frar frtx frfu frpa frch frrm frbc frwg frlc', wagons='enmcv frmcv')
         for folder, code in [(f, c) for f, codes in folders.items() for c in codes.split()]:
             frames = doc_shp(open(os.path.join(ROOT, 'assets', folder, code + '.shp'), 'rb').read())[2]

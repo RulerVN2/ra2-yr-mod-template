@@ -23,7 +23,7 @@ B.STYLE.update(
     boot=((46, 34, 26), None, None, .1), green=((86, 112, 56), None, None, .2), tan=((176, 126, 70), None, None, .35),
     horse=((132, 82, 44), None, None, .22), mane=((40, 28, 22), None, None, .15), black=((34, 32, 36), None, None, .08),
     white=((232, 226, 208), None, None, .08), shaft=((170, 118, 64), None, None, .3), blade=((214, 222, 232), None, None, .05),
-    brass=((238, 188, 60), None, None, .06), hat=((74, 44, 30), None, None, .2), flash=((255, 190, 60), None, None, .5),
+    brass=((238, 188, 60), None, None, .06), xbwood=((132, 66, 36), None, None, .3), plume=((240, 196, 52), None, None, .15), hat=((74, 44, 30), None, None, .2), flash=((255, 190, 60), None, None, .5),
     smoke=((168, 164, 158), None, None, .4), sail=((226, 214, 184), None, None, .12), hull=((140, 92, 50), (84, 54, 30), (30, 3), .2),
     deck=((182, 140, 88), (120, 90, 56), (4, 30), .15), rope=((96, 78, 54), None, None, 0))
 SHINY = dict(steel=(.55, .38), blade=(.7, .28), brass=(.6, .35), mail=(.4, .5))
@@ -235,6 +235,14 @@ def helm(b, j, kind):
     elif kind == 'sallet':
         face(b, j)
         b.ball(h + V(-.7, 0, 1.3), 3.5, 3.1, 2.6, 'steel'); b.ball(h + V(-3, 0, -.2), 1.8, 2.6, 1.3, 'steel', n=8)
+    elif kind == 'armet':                                  # sallet hech kinh, gay loe, long vang cong
+        face(b, j)
+        b.ball(h + V(-.7, 0, 1.6), 3.5, 3.2, 2.7, 'steel')
+        b.tube(h + V(-.8, 0, .2), h + V(-1.2, 0, 1.4), 4.6, 3.4, 'steel', n=12, caps=False, smooth=False)
+        b.ball(h + V(-3.6, 0, -.4), 2.2, 2.8, 1.2, 'steel', n=8)
+        b.ball(h + V(2.0, 0, 3.6), 2.0, 3.0, 1.1, 'steel', n=8)                      # kinh hech len tran
+        pts = [h + V(-.4, 0, 3.8), h + V(-2.0, .4, 7.4), h + V(-4.6, .8, 8.6), h + V(-7.0, 1.0, 7.2), h + V(-8.0, 1.1, 4.8)]
+        for i, (a, z) in enumerate(zip(pts, pts[1:])): b.limb(a, z, (.7, 1.5, 1.6, 1.1)[i], (1.5, 1.6, 1.1, .4)[i], 'plume')
     elif kind == 'hood':
         face(b, j)
         b.ball(h + V(-1.0, 0, 1.1), 3.7, 3.7, 3.3, 'team'); b.limb(h + V(-2.8, 0, 1.0), h + V(-5.6, 0, -2.6), 2.3, .4, 'team')
@@ -333,8 +341,9 @@ def hands(code, j, act, t):
         if cheer: L = c + V(1, 5, 7 + 1.5 * math.sin(t * 6.3))
         if low: L, R, draw = V(12, 1.5, 5), V(keys(t, 9, 5, 9, 9) if fire else 9, -2, 4), (t < .55 if fire else None)
         return L, R, dict(draw=draw, fire=fire)
-    if code in ('enxb', 'enaq'):
+    if code in ('enxb', 'enab', 'enaq'):
         butt, tip = c + V(1.0, -2.8, -3.6), c + V(8.5, 1.4, -1.0)
+        if code == 'enab': butt, tip = c + V(4.8, -4.8, -7.0), c + V(9.4, -.4, 4.6)
         if act == 'walk': butt, tip = butt + V(0, 0, sway * .4), tip + V(0, 0, sway * .4)
         aim = keys(t, .4, 1, 1, 1, 1, .5) if fire else 0
         kick = keys(t, 0, 0, 0, 1.8, .9, 0) if fire else 0
@@ -360,6 +369,20 @@ def hands(code, j, act, t):
         if low: L, R, pitch = V(9, 4.5, 2), V(9, -4, 3), 30
         return L, R, dict(pitch=pitch)
     raise KeyError(code)
+
+
+def arbalest(b, butt, tip, d):
+    """no nang: bang go do to ban, canh no bang thep sang cong rong, ban dap o dau"""
+    b.tube(butt - d * 2.6, butt + d * 4, 2.2, 1.5, 'xbwood', n=8)
+    b.tube(butt + d * 3, tip + d * 1.5, 1.55, 1.3, 'xbwood', n=8)
+    for k in (-1, 1):
+        mid, end = tip + V(-1.0, k * 5.6, .2), tip + V(-4.4, k * 9.8, .2)
+        b.tube(tip, mid, 1.25, 1.0, 'steel', n=6); b.tube(mid, end, 1.0, .6, 'steel', n=6); b.ball(end, .8, .8, .8, 'blade', n=6)
+        b.tube(end, butt + d * 5, .28, .28, 'white', n=4)
+        b.tube(tip + d * 1.4, tip + d * 4.2 + V(0, k * 2.0, 0), .6, .6, 'xbwood', n=5)
+    b.tube(tip + d * 4.2 + V(0, -2.0, 0), tip + d * 4.2 + V(0, 2.0, 0), .6, .6, 'steel', n=5)
+    b.tube(butt + d * 5, tip + d * 2.4, .35, .35, 'blade', n=4)
+    b.tube(butt + d * 2.4 + V(0, -2.2, .4), butt + d * 2.4 + V(0, 2.2, .4), 1.2, 1.2, 'brass', n=8)
 
 
 def weapon(b, code, j, L, R, info):
@@ -393,9 +416,11 @@ def weapon(b, code, j, L, R, info):
         for k in (-1, 0, 1):
             b.tube(q + V(-.8, -1.2 + k * .8, 3.5), q + V(-1.1, -1.7 + k, 6.2), .3, .3, 'shaft', n=4)
             b.box(q + V(-1.1, -1.7 + k, 6.0), 1.0, .5, 1.3, 'white')
-    elif code in ('enxb', 'enaq'):
+    elif code in ('enxb', 'enab', 'enaq'):
         butt, tip = info['butt'], info['tip']; d = (tip - butt).normalized()
-        if code == 'enxb':
+        if code == 'enab':
+            arbalest(b, butt, tip, d)
+        elif code == 'enxb':
             b.tube(butt, tip, 1.0, .75, 'shaft', n=6)
             for k in (-1, 1):
                 mid, end = tip + V(-.6, k * 4.6, .2), tip + V(-3.0, k * 8.2, .2)
@@ -453,6 +478,19 @@ def soldier(code, j, act, t, b):
         torso(b, j, 'green', skirt='green', shoulders='leather'); b.tube(c + V(3.4, 3.6, 1.6), p + V(2.8, -3.2, 1.2), 1.1, 1.1, 'team', n=6)
         b.tube(p + V(0, 0, .6), p + V(0, 0, 2.0), 3.8, 3.8, 'brass', n=10, caps=False, smooth=False)
         helm(b, j, 'hood'); sleeve = 'white'; glove = 'leather'
+    elif code == 'enab':                                     # theo AoE2: giap nguc, ao choang vai xanh vien vang
+        torso(b, j, 'steel', skirt='team', shoulders='steel', belt='leather')
+        b.tube(c + V(0, 0, 3.8), c + V(0, 0, 6.2), 4.5, 2.7, 'team', n=12, caps=False)      # ao choang phu vai
+        b.tube(c + V(0, 0, 3.4), c + V(0, 0, 4.0), 4.6, 4.5, 'brass', n=12, caps=False, smooth=False)
+        if not j['prone']:                                    # ta ao sau lung
+            b.slab([c + V(-3.4, -3.8, 4.4), c + V(-3.4, 3.8, 4.4), p + V(-4.8, 3.0, -.5), p + V(-5.4, .8, -2.6), p + V(-4.8, -2.4, -.8)], (-.7, 0, 0), 'team')
+        for s in ('shL', 'shR'):
+            b.ball(j[s] + V(0, 0, .5), 1.9, 1.9, 1.5, 'steel', n=8); b.ball(j[s] + V(0, 0, -.6), 1.95, 1.95, .5, 'brass', n=8)
+        helm(b, j, 'armet')
+        b.tube(j['neck'] + V(0, 0, -.6), j['head'] + V(0, 0, -1.4), 3.6, 3.0, 'steel', n=12, caps=False)    # giap co
+        b.tube(p + V(-3.4, 2.0, .4), p + V(-5.4, 7.0, -2.2), 1.9, 1.5, 'leather', n=8)        # ong ten deo ngang hong
+        for k in (-.7, .7): b.tube(p + V(-5.4, 7.0 + k, -2.2), p + V(-6.4, 9.4 + k, -3.6), .45, .45, 'white', n=4)
+        sleeve = 'mail'; glove = 'leather'
     elif code == 'enxb':
         torso(b, j, 'team', skirt='team', shoulders='steel'); lions(b, c + V(0, 0, -2), 3.7, .75)
         helm(b, j, 'sallet'); h = j['head']; b.limb(h + V(-.6, 0, 3.6), h + V(-4.4, 0, 6.4), 1.4, .6, 'team')
@@ -630,7 +668,7 @@ def pose(code, name, face_, k, n):
         return
     if name == 'fire':
         lean = keys(t, .05, -.05, -.08, .22, .18, .05) if code in ('enls', 'enbm', 'eneg') else .05
-        soldier(code, skeleton(lean=lean, turn=.25 if code in ('enlb', 'enxb', 'enaq') else 0), act, t, b)
+        soldier(code, skeleton(lean=lean, turn=.25 if code in ('enlb', 'enxb', 'enab', 'enaq') else 0), act, t, b)
     elif name == 'fireprone': soldier(code, prone(), 'fire', t, b)
     elif name == 'crawl': soldier(code, prone(2 * math.pi * k / 6), 'stand', 0, b)
     elif name in ('down', 'up'):
@@ -655,9 +693,9 @@ def pose(code, name, face_, k, n):
 def soldier_down(code, j, b, flail, u):
     c = j['chest']
     legs_mesh(b, j, armour=code in ('enls', 'enbm'))
-    body = dict(enls='team', enlb='green', enxb='team', enaq='leather', enbm='team', eneg='tan', envil='tan')[code]
+    body = dict(enab='team', enls='team', enlb='green', enxb='team', enaq='leather', enbm='team', eneg='tan', envil='tan')[code]
     torso(b, j, body, skirt='team' if code != 'eneg' else 'leather', shoulders=None if code == 'eneg' else 'steel' if code != 'enlb' else 'green')
-    helm(b, j, dict(enls='great', enlb='hood', enxb='sallet', enaq='hat', enbm='kettle', eneg='cap', envil='cap')[code])
+    helm(b, j, dict(enab='armet', enls='great', enlb='hood', enxb='sallet', enaq='hat', enbm='kettle', eneg='cap', envil='cap')[code])
     L = c + V(1 + 3 * flail, 5 + 2 * flail, -4 + 7 * flail); R = c + V(1 + 2 * flail, -5 - 2 * flail, -4 + 9 * flail)
     arm(b, j, 'L', L); arm(b, j, 'R', R)
     if u < .5:                                               # vu khi roi khoi tay
@@ -707,7 +745,7 @@ class Renderer:
 
 
 INF_SIZE, INF_FAT = .93, 1.18                              # ty le phong dai kieu bo binh RA2
-INFANTRY = dict(envil=112, enls=112, enlb=112, enxb=112, eneg=112, enkt=144, enaq=112, enbm=112)
+INFANTRY = dict(envil=112, enls=112, enlb=112, enxb=112, enab=112, eneg=112, enkt=144, enaq=112, enbm=112)
 QUICK = [(f, 'stand', f, 0, 1) for f in (2, 3, 4, 5, 6)] + [(0, 'walk', 4, 1, 6), (0, 'walk', 6, 2, 6), (0, 'fire', 6, 3, 6),
                                                              (0, 'fire', 4, 1, 6), (0, 'fireprone', 6, 3, 6), (0, 'die1', 0, 6, 15),
                                                              (0, 'die1', 0, 14, 15)]
