@@ -60,6 +60,30 @@ class England(unittest.TestCase):
             for line in ('ResourceDestination=yes', f'Enslaves={slave}', 'SlavesNumber=2'):
                 self.assertIn(line + '\n', sec(name), name)
 
+    def test_farm_house_and_farmers(self):
+        rules = open(os.path.join(ROOT, 'mod', 'rulesmod.ini'), encoding='utf-8').read()
+        def sec(name):
+            return re.search(r'(?ms)^\[' + name + r'\]\n(.*?)(?=^\[|\Z)', rules)[1]
+        farm = os.path.join(ROOT, 'assets', 'farm')
+        for p, image, farmer in (('EN', 'ENFH', 'ENSB'), ('FR', 'FRFH', 'FRPE')):
+            self.assertIn(f'Image={image}\n', sec(p + 'FM'))
+            self.assertIn(f'BuiltAt={p}FM\n', sec(farmer))
+            self.assertIn(f'Dock={p}WH,{p}ST\n', sec(farmer))
+            for line in ('Factory=UnitType', 'Factory.ExplicitOnly=yes'):
+                self.assertIn(line + '\n', sec(p + 'FM'))
+            self.assertIn('Refinery=yes\n', sec(p + 'WH'))
+            self.assertNotIn('Factory=', sec(p + 'WH'))        # refinery kiem factory: xe khong ra duoc cua
+            for suffix, count in (('', 6), ('mk', 50)):
+                b = open(os.path.join(farm, image.lower() + suffix + '.shp'), 'rb').read()
+                self.assertEqual(struct.unpack_from('<4H', b)[3], count, image + suffix)
+            b = open(os.path.join(farm, farmer.lower() + '.shp'), 'rb').read()
+            self.assertEqual(struct.unpack_from('<4H', b)[3], 2 * 288, farmer)
+
+    def test_warehouse_does_not_undeploy(self):
+        rules = open(os.path.join(ROOT, 'mod', 'rulesmod.ini'), encoding='utf-8').read()
+        self.assertIn('SlaveMinerShortScan=60\n', rules)
+        self.assertIn('SlaveMinerKickFrameDelay=2000000000\n', rules)
+
     def test_docks_replace_stock_yard(self):
         rules = open(os.path.join(ROOT, 'mod', 'rulesmod.ini'), encoding='utf-8').read()
         self.assertNotRegex(rules, r'(?m)^Prerequisite=.*GAYARD')

@@ -51,6 +51,7 @@ Chuẩn: ô 60x30, tâm khung ảnh là góc trên của nền móng, bảng mà
 ## Kinh tế phe Anh
 
 - Warehouse nuôi 4 dân làng (`ENVIL`) tự đi đào quặng, theo cơ chế Slave Miner.
+- Ruộng dùng ảnh nhà nông (`ENFH`, `FRFH` trong `assets/farm`, dựng bằng `tools/england/farm_house.py`). Dân nông (`ENSB`, `FRPE`, `tools/england/farmers.py`) mua ở ruộng (nhà nông) giá 250, cần có Warehouse, đào quặng rồi trả ở Warehouse hoặc Settlement.
 - Ruộng (`ENFM`, `FRFM`) tự sinh 20 tiền mỗi 200 khung hình, tối đa 5 thửa. Settlement (`ENST`, `FRST`) có 2 dân làng riêng và nhận quặng, đặt cạnh mỏ; vẫn cộng thêm giá trị quặng.
 
 ## Phe Pháp và hai Town Wagon
