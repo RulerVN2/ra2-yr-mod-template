@@ -21,10 +21,12 @@ SS, BUILD = 3, 20
 
 # ---------------------------------------------------------------- vat lieu
 STYLE = dict(                          # mau sRGB, mau mach, co vien (ngang, cao), do nhieu
-    stone=((204, 190, 158), (112, 98, 78), (7, 4), .2), stone2=((168, 154, 130), (86, 76, 62), (9, 5), .24),
-    plaster=((216, 214, 192), None, None, .12), timber=((76, 44, 24), None, None, .22),
+    stone=((186, 174, 150), (58, 50, 40), (8, 5), .55), stone2=((142, 132, 114), (46, 40, 32), (10, 6), .55),
+    plaster=((226, 204, 150), None, None, .2), timber=((62, 36, 20), None, None, .35),
+    pave=((128, 122, 108), None, None, .55), pave2=((104, 98, 86), None, None, .55), pave3=((150, 142, 124), None, None, .4),
+    slate2=((38, 62, 104), None, None, .45), slate3=((88, 118, 160), None, None, .35), moss=((86, 100, 50), None, None, .6),
     wood=((148, 104, 60), (86, 56, 32), (14, 3.4), .18), plank=((166, 124, 76), (100, 70, 42), (3.6, 30), .15),
-    slate=((56, 104, 130), (18, 40, 54), (4, 3.2), .24), thatch=((204, 160, 76), (112, 80, 34), (2, 7), .4),
+    slate=((58, 90, 140), None, None, .45), thatch=((190, 146, 70), (90, 62, 28), (2, 9), .6),
     dirt=((112, 100, 74), (84, 76, 58), (9, 7), .28), dark=((34, 26, 22), None, None, 0), iron=((88, 90, 100), None, None, .1),
     gold=((216, 170, 52), None, None, 0), glass=((52, 68, 92), None, None, 0), water=((70, 120, 170), None, None, .3),
     sack=((190, 168, 120), None, None, .25), canvas=((224, 214, 190), None, None, .08), team=((190, 34, 30), None, None, .06),
@@ -164,11 +166,25 @@ def gable(u0, v0, u1, v1, z0, z1, axis='u', roof='slate', wall='plaster', over=.
         tri = [(b0, z0 + .06), (b1, z0 + .06), (bm, z1 - 1.5)]
         d = -.02 if a == a1 else .02
         prism([T(a, b, z) for b, z in tri], [T(a + d, b, z) for b, z in tri], wall)
+    rng = random.Random(int(u0 * 97 + v0 * 53 + z0))
+    tiles = (roof, roof, roof, 'slate2', 'slate3') if roof == 'slate' else (roof,)
     for b, s in ((b0, -1), (b1, 1)):
         e = b + s * over; drop = z0 - (z1 - z0) * over / max(abs(bm - b), 1e-3)
         lo = [T(a0 - over, e, drop), T(a1 + over, e, drop)]; hi = [T(a1 + over, bm, z1), T(a0 - over, bm, z1)]
-        prism(lo + hi, [(u, v, z + 2.6) for u, v, z in lo + hi], roof)
-    beam(T(a0 - over, bm, z1 + 3), T(a1 + over, bm, z1 + 3), 2.4)
+        prism(lo + hi, [(u, v, z + 2.6) for u, v, z in lo + hi], 'timber')
+        rows = max(4, int((z1 - drop) / 4.6))
+        for r in range(rows):                                  # hang ngoi chong len nhau, mau lech tung vien
+            t0, t1 = r / rows, min((r + 1.18) / rows, 1)
+            y0, y1 = e + (bm - e) * t0, e + (bm - e) * t1
+            h0, h1 = drop + (z1 - drop) * t0, drop + (z1 - drop) * t1
+            a = a0 - over - (.05 if r % 2 else 0)
+            while a < a1 + over - .01:
+                w = .11 + rng.uniform(-.015, .02); hiA, loA = min(a + w, a1 + over), max(a, a0 - over)
+                q = [T(loA + .008, y0, h0 + 3.6), T(hiA - .008, y0, h0 + 3.6), T(hiA - .008, y1, h1 + 2.8), T(loA + .008, y1, h1 + 2.8)]
+                prism(q, [(u, v, z + 1.5) for u, v, z in q], rng.choice(tiles)); a += w
+    for k in range(int((a1 - a0 + 2 * over) / .12)):            # ngoi up noc
+        a = a0 - over + k * .12
+        beam(T(a, bm, z1 + 4.6), T(a + .1, bm, z1 + 4.6), 3.6, 'slate2' if roof == 'slate' else 'timber')
     if timbered:
         a = a1 + .012
         beam(T(a, b0, z0), T(a, bm, z1 - 1), 2.2); beam(T(a, b1, z0), T(a, bm, z1 - 1), 2.2)
@@ -304,8 +320,8 @@ def tent(u, v, r=.22, z=0):
     flag(u, v, z + 22, 9)
 
 
-def yard(n, m, mat='dirt'):
-    """san: vien lom chom, nam gon trong nen mong"""
+def yard(n, m, mat='pave'):
+    """san: vien lom chom; 'pave' them gach lat va go da quanh mong"""
     rng = random.Random(n * 31 + m)
     pts = []
     for (a0, b0), (a1, b1) in (((0, 0), (n, 0)), ((n, 0), (n, m)), ((n, m), (0, m)), ((0, m), (0, 0))):
@@ -314,13 +330,33 @@ def yard(n, m, mat='dirt'):
             u, v = a0 + (a1 - a0) * i / k, b0 + (b1 - b0) * i / k
             ins = rng.uniform(.03, .13)
             pts.append((min(max(u, ins), n - ins), min(max(v, ins), m - ins)))
-    prism([(u, v, 0) for u, v in pts], [(u, v, 1.5) for u, v in pts], mat)
+    prism([(u, v, 0) for u, v in pts], [(u, v, 1.5) for u, v in pts], 'dirt')
+    if mat != 'pave': return
+    y, row = .1, 0
+    while y < m - .12:
+        x = .1 + (.09 if row % 2 else 0)
+        while x < n - .12:
+            w = rng.uniform(.16, .27)
+            if rng.random() > .07:
+                box(x, y, min(x + w - .022, n - .1), y + .17, 1.5, 2.6 + rng.random(), rng.choice(('pave', 'pave', 'pave2', 'pave3')))
+            x += w
+        y += .2; row += 1
+    for a, b, c, d in ((.03, .03, n - .03, .09), (.03, m - .09, n - .03, m - .03), (.03, .09, .09, m - .09), (n - .09, .09, n - .03, m - .09)):
+        box(a, b, c, d, 0, 6, 'stone2')
+    for _ in range(5 * n * m // 3):
+        u, v = rng.uniform(.12, n - .12), rng.uniform(.12, m - .12)
+        cone(u, v, rng.uniform(.03, .055), 2.5, rng.uniform(5, 8), 'moss', 6)
 
 
 # ---------------------------------------------------------------- tung cong trinh
 def house(u0, v0, u1, v1, base, wall, ridge, axis='u', roof='slate', stone='stone', body='plaster'):
     box(u0, v0, u1, v1, 0, base, stone)
     box(u0, v0, u1, v1, base, wall, body)
+    for u, v in ((u0, v1), (u1, v1), (u1, v0)):                  # da goc so le
+        for k in range(int(base // 5)):
+            s = .07 if k % 2 else .045
+            box(u - s, v - s, u + .018, v + .018, k * 5 + .3, k * 5 + 4.4, 'pave3')
+    box(u0 - .03, v0 - .03, u1 + .03, v1 + .03, base - .5, base + 1.8, 'stone')
     if body == 'plaster':
         timbers('v', v1, u0, u1, base, wall, max(2, int((u1 - u0) / .36)))
         timbers('u', u1, v0, v1, base, wall, max(2, int((v1 - v0) / .36)))
@@ -328,229 +364,379 @@ def house(u0, v0, u1, v1, base, wall, ridge, axis='u', roof='slate', stone='ston
     gable(u0, v0, u1, v1, wall, ridge, axis, roof, body, timbered=body == 'plaster')
 
 
+def turret(u, v, r, h, rh, arrows=True, banner_flag=True):
+    """thap tron: chan loe, hai dai da, dien mai, mai non nhieu lop"""
+    cyl(u, v, r + .06, 0, 7, 'stone2'); cyl(u, v, r, 7, h, 'stone')
+    for z in (h * .36, h * .68): cyl(u, v, r + .022, z, z + 2.6, 'pave3')
+    cyl(u, v, r + .085, h, h + 4, 'stone2')
+    for i in range(12):
+        a = 2 * math.pi * i / 12
+        beam((u + (r - .01) * math.cos(a), v + (r - .01) * math.sin(a), h - 7), (u + (r + .08) * math.cos(a), v + (r + .08) * math.sin(a), h), 3)
+    for k in range(5):
+        s = k / 5
+        cone(u, v, (r + .15) * (1 - s), h + 4 + rh * s * .78, h + 4 + rh * (s * .78 + .34 if k < 4 else 1.04), 'slate' if k % 2 else 'slate2', 16, k * .2)
+    if banner_flag: flag(u, v, h + rh + 2, 20)
+    if arrows:
+        for a, z in ((1.57, h * .5), (.15, h * .5), (1.0, h * .82), (1.57, h * .18)):
+            cu, cv = u + (r + .004) * math.cos(a), v + (r + .004) * math.sin(a)
+            box(cu - .028, cv - .028, cu + .028, cv + .028, z, z + 11, 'dark')
+
+
+def spire(u0, v0, u1, v1, z, h, roof='slate'):
+    """mai chop bon canh va bon chop goc"""
+    cu, cv, r = (u0 + u1) / 2, (v0 + v1) / 2, (u1 - u0) / 2
+    cone(cu, cv, r * 1.5, z, z + h, roof, 4, math.pi / 4); cone(cu, cv, r * .8, z + h * .45, z + h * 1.08, 'slate2', 4, math.pi / 4)
+    for u, v in ((u0, v0), (u1, v0), (u1, v1), (u0, v1)):
+        box(u - .06, v - .06, u + .06, v + .06, z - 9, z + 6, 'stone2'); cone(u, v, .09, z + 6, z + 22, 'slate2', 4, math.pi / 4)
+
+
+def wall_run(a, b, c, d, h=8):
+    box(a, b, c, d, 0, h, 'stone'); box(a - .012, b - .012, c + .012, d + .012, h, h + 2, 'pave3')
+
+
+def post(u, v, h=19):
+    box(u - .08, v - .08, u + .08, v + .08, 0, h, 'stone2'); box(u - .095, v - .095, u + .095, v + .095, h, h + 3, 'pave3')
+    cone(u, v, .09, h + 3, h + 11, 'slate2', 4, math.pi / 4)
+
+
+def steps(u0, u1, v, n=3):
+    for k in range(n): box(u0 - k * .03, v + k * .07, u1 + k * .03, v + (k + 1) * .07, 1.5, n * 2.5 - k * 2, 'pave3')
+
+
 def ENTC():
     yard(3, 3)
-    house(.3, .35, 2.55, 1.75, 16, 40, 66, 'u')
-    for u0 in (.4, 1.6):
-        house(u0, 1.6, u0 + .75, 2.3, 16, 38, 60, 'v')
-        window('v', 2.3, u0 + .2, 21); window('v', 2.3, u0 + .55, 21); window('v', 2.3, u0 + .375, 42, .14, 8)
-        banner('v', 2.3, u0 + .09, 6, .13, 15)
-    arch('v', 2.3, 1.975, 0, .34, 19, fill='timber')
-    awning('v', 2.3, 1.15, 1.6, 27, .32)
-    arch('v', 1.75, 1.375, 0, .28, 17)
-    for s in (.55, .95): window('u', 2.55, s + .1, 21)
-    banner('u', 2.55, 1.55, 6)
-    # thap dong ho
-    box(1.15, .45, 1.75, 1.05, 30, 92, 'stone'); merlons_box(1.15, .45, 1.75, 1.05, 92)
-    cone(1.45, .75, .34, 101, 130, 'slate', 4, math.pi / 4); flag(1.45, .75, 127, 12)
-    for face, plane, s in (('v', 1.05, 1.45), ('u', 1.75, .75)):
-        arch(face, plane, s, 70, .2, 17); panel(face, plane, s - .11, s + .11, 56, 66, 'canvas', .04)
-        beam(F(face, plane, s, .06) + (61,), F(face, plane, s, .06) + (65,), 1.2, 'dark')
-    for i in range(3): box(1.75 - i * .05, 2.3, 2.2 + i * .05, 2.42 + (2 - i) * .1, 0, 2.5 * (i + 1), 'stone2')
-    barrel(2.75, 1.3); barrel(2.72, 1.55)
+    # thap dong ho cao phia sau
+    box(1.14, .2, 1.9, .96, 0, 112, 'stone')
+    for z in (40, 78, 108): box(1.11, .17, 1.93, .99, z, z + 3.5, 'pave3')
+    for face, plane, s in (('v', .96, 1.52), ('u', 1.9, .58)):
+        arch(face, plane, s, 82, .22, 22, 'pave3', 'glass')
+        panel(face, plane, s - .13, s + .13, 60, 74, 'canvas', .04)
+        beam(F(face, plane, s, .06) + (67,), F(face, plane, s, .06) + (73,), 1.4, 'dark')
+        beam(F(face, plane, s, .06) + (67,), F(face, plane, s + .07, .06) + (67,), 1.4, 'dark')
+    spire(1.16, .22, 1.88, .94, 112, 48); flag(1.52, .58, 158, 16)
+    # dai sanh va hai chai dau hoi
+    house(.34, .72, 2.72, 1.66, 20, 46, 82, 'u')
+    for u in (.62, .98, 2.08, 2.44): window('v', 1.66, u, 27, .13, 12)
+    house(.28, 1.5, 1.06, 2.36, 18, 40, 68, 'v'); house(2.0, 1.5, 2.78, 2.36, 18, 40, 68, 'v')
+    for u0 in (.28, 2.0):
+        window('v', 2.36, u0 + .2, 23); window('v', 2.36, u0 + .58, 23); window('v', 2.36, u0 + .39, 47, .12, 8)
+        banner('v', 2.36, u0 + .39, 2, .15, 17)
+    for s in (1.75, 2.1): window('u', 2.78, s, 23)
+    # sanh vao giua hai chai
+    box(1.22, 1.66, 1.84, 1.98, 0, 34, 'stone'); gable(1.18, 1.6, 1.88, 2.0, 34, 56, 'v', 'slate', 'plaster')
+    arch('v', 1.98, 1.53, 0, .34, 26, fill='timber'); steps(1.32, 1.74, 2.0)
+    chimney(.5, .9, 50, 96, .08); chimney(2.6, .9, 50, 92, .08)
+    turret(2.72, .42, .2, 62, 30, False); turret(.34, .42, .2, 62, 30, False)
+    for u in (1.06, 2.0): post(u, 2.84, 12)
+    barrel(.35, 2.7); barrel(.58, 2.76); crate(2.6, 2.72, .11, 0, 9); sack(2.34, 2.76)
 
 
 def ENLM():
     yard(2, 2)
-    box(.2, .2, 1.45, 1.05, 0, 9, 'stone')
-    box(.2, .2, 1.45, .45, 9, 34, 'wood')
-    for u in (.22, .84, 1.43):
-        for v in (.45, 1.03): beam((u, v, 0), (u, v, 34), 3.4)
-    gable(.2, .2, 1.45, 1.05, 34, 58, 'u', 'slate', 'plaster')
-    awning('v', 1.05, .25, .95, 27, .38)
-    wheel('u', 1.66, .62, 23, 21, 8, 3.2); wheel('u', 1.8, .62, 23, 21, 8, 3.2)
-    for i in range(10):
-        a = 2 * math.pi * i / 10; s = .62 + 21 / L * math.cos(a); z = 23 + 21 * math.sin(a)
-        beam((1.62, s, z), (1.85, s, z), 3.6, 'wood')
-    beam((1.45, .62, 23), (1.9, .62, 23), 3, 'iron')
-    box(1.55, .1, 1.95, 1.4, 1.5, 3, 'water'); box(1.95, .1, 2 - .02, 1.4, 0, 7, 'stone2')
-    for i, z in enumerate((5, 5, 5)): log(.2, 1.35 + i * .17, .95, z)
-    for i in range(2): log(.2, 1.43 + i * .17, .95, 11)
-    cyl(1.2, 1.45, .03, 6, 8, 'iron')
-    box(1.05, 1.3, 1.45, 1.62, 0, 8, 'wood'); wheel('v', 1.47, 1.25, 13, 7, 8, 2, 'iron')
-    chimney(.45, .35, 34, 62, .08)
+    # nha tho cua: tret da, lau go, ong khoi cao
+    house(.14, .14, .92, .86, 20, 40, 68, 'v', 'slate', 'stone', 'plaster')
+    window('v', .86, .52, 25, .13, 10); arch('v', .86, .36, 0, .22, 16, fill='timber')
+    chimney(.28, .2, 40, 90, .1)
+    # xuong cua mo, mai cao tren cot
+    for u in (.95, 1.45):
+        for v in (.18, .92): beam((u, v, 0), (u, v, 34), 4)
+    for v in (.18, .92): beam((.92, v, 33), (1.48, v, 33), 3.4)
+    gable(.92, .14, 1.48, .96, 34, 58, 'v', 'slate', 'timber', timbered=False)
+    box(1.05, .3, 1.35, .82, 8, 11, 'plank'); log(1.02, .55, 1.42, 15, 4)
+    box(1.2, .42, 1.23, .7, 11, 30, 'iron')
+    # banh xe nuoc lon ben phai
+    for s in (1.6, 1.74): wheel('u', s, .62, 27, 26, 8, 3.4)
+    for i in range(12):
+        a = 2 * math.pi * i / 12; s = .62 + 26 / L * math.cos(a); z = 27 + 26 * math.sin(a)
+        beam((1.57, s, z), (1.79, s, z), 4, 'wood')
+    beam((1.45, .62, 27), (1.84, .62, 27), 3.4, 'iron')
+    box(1.54, .12, 1.9, 1.45, 1.5, 4, 'water'); wall_run(1.88, .12, 1.96, 1.45, 8); wall_run(1.52, .12, 1.56, 1.45, 6)
+    # bai go
+    for i in range(3): log(.18, 1.24 + i * .17, 1.05, 5)
+    for i in range(2): log(.18, 1.33 + i * .17, 1.05, 11)
+    log(.18, 1.41, 1.05, 17)
+    # can truc
+    beam((1.4, 1.5, 0), (1.4, 1.5, 58), 4, 'wood'); beam((1.4, 1.5, 58), (.9, 1.72, 50), 3, 'wood'); beam((1.4, 1.5, 34), (1.12, 1.62, 52), 2)
+    beam((.9, 1.72, 50), (.9, 1.72, 22), 1.2, 'sack'); log(.7, 1.72, 1.12, 20, 3)
+    crate(1.7, 1.75, .11, 0, 9); barrel(1.76, 1.52)
+    flag(.9, .2, 60, 14)
 
 
 def ENWH():
     yard(3, 3)
-    box(.3, .35, 2.45, 2.0, 0, 30, 'stone')
-    gable(.3, .35, 2.45, 2.0, 30, 70, 'v', 'slate', 'plaster', timbered=True)
-    for u in (.82, 1.82):
-        arch('v', 2.0, u, 0, .6, 30)
-        for d in (-.14, 0, .14): beam((u + d, 2.06, 0), (u + d, 2.06, 25), 2.2, 'wood')
-        beam((u - .28, 2.07, 13), (u + .28, 2.07, 13), 2, 'iron')
-    banner('v', 2.015, 1.32, 24, .2, 22)
-    arch('u', 2.45, .9, 0, .4, 22, fill='timber'); awning('u', 2.45, 1.2, 1.9, 27, .34)
-    window('u', 2.45, .6, 15, .16, 10, 'stone2')
-    crate(2.15, 2.45, .14, 0, 13); crate(1.82, 2.6, .12, 0, 10); crate(2.16, 2.45, .09, 13, 8)
-    for u, v in ((.35, 2.3), (.6, 2.35), (.45, 2.55)): barrel(u, v)
-    for u, v in ((.95, 2.45), (1.2, 2.55), (1.08, 2.3)): sack(u, v)
-    crate(2.75, 1.5); barrel(2.72, 1.9)
+    # kho lon dau hoi cao, co can keo hang
+    box(.34, .34, 1.98, 1.96, 0, 36, 'stone')
+    for u in (.34, .88, 1.44, 1.98): box(u - .05, 1.93, u + .05, 2.04, 0, 30, 'stone2')
+    gable(.34, .34, 1.98, 1.96, 36, 92, 'v', 'slate', 'plaster')
+    arch('v', 1.96, 1.16, 0, .7, 34)
+    for d in (-.18, 0, .18): beam((1.16 + d, 2.02, 0), (1.16 + d, 2.02, 27), 2.4, 'wood')
+    beam((.84, 2.03, 14), (1.48, 2.03, 14), 2.2, 'iron')
+    window('v', 1.975, 1.16, 45, .22, 16, 'timber')
+    beam((1.16, 1.9, 76), (1.16, 2.38, 76), 3.6); beam((1.16, 2.34, 76), (1.16, 2.34, 46), 1.2, 'sack'); crate(1.16, 2.34, .09, 36, 10)
+    for u in (.6, 1.72): banner('v', 1.975, u, 12, .16, 20)
+    # thap luong tron mai rom
+    cyl(2.42, .76, .42, 0, 8, 'stone2'); cyl(2.42, .76, .38, 8, 62, 'stone')
+    for z in (26, 46): cyl(2.42, .76, .39, z, z + 2.4, 'timber')
+    cone(2.42, .76, .52, 60, 96, 'thatch', 16); cone(2.42, .76, .24, 84, 106, 'thatch', 12)
+    arch('v', 1.13, 2.42, 0, .26, 19, fill='timber')
+    # mai che hang ben phai
+    for s in (1.4, 2.2): beam((2.72, s, 0), (2.72, s, 24), 3)
+    q = [(2.0, 1.3, 38), (2.84, 1.3, 24), (2.84, 2.28, 24), (2.0, 2.28, 38)]
+    prism(q, [(u, v, z + 3) for u, v, z in q], 'plank')
+    for k in range(6): beam((2.0, 1.36 + k * .17, 41.5), (2.84, 1.36 + k * .17, 27.5), 1.6)
+    crate(2.38, 1.62, .15, 0, 12); crate(2.38, 1.62, .1, 12, 8); sack(2.5, 1.98); sack(2.34, 2.12)
+    for u, v in ((.35, 2.35), (.6, 2.4), (.47, 2.6), (.47, 2.47)): barrel(u, v, 10 if (u, v) == (.47, 2.47) else 0)
+    for u, v in ((1.7, 2.55), (1.95, 2.62), (1.82, 2.42)): sack(u, v)
+    crate(2.5, 2.6, .13, 0, 11); crate(2.22, 2.68, .09, 0, 8)
+    flag(2.42, .76, 104, 16)
+
+
+def dummy(u, v):
+    beam((u, v, 0), (u, v, 19), 2.6); beam((u - .13, v + .04, 14), (u + .13, v - .04, 14), 2)
+    cyl(u, v, .07, 7, 16, 'sack', 8); sack(u, v, 17)
+
+
+def target(u, v):
+    for a in (-.13, .13): beam((u + a, v + .1, 0), (u, v, 22), 2)
+    wheel('v', v + .02, u, 16, 9, 8, 3.4, 'canvas'); wheel('v', v + .05, u, 16, 5, 4, 2.6, 'team')
+    box(u - .025, v + .05, u + .025, v + .09, 14, 18, 'gold')
 
 
 def ENBR():
     yard(3, 3)
-    house(.25, .35, 2.75, 1.45, 24, 44, 72, 'u')
-    for u in (.5, .95, 2.05, 2.5): window('v', 1.45, u, 28); window('v', 1.45, u, 8, .12, 9, 'stone2')
-    window('v', 1.45, 1.5, 29, .18)
-    arch('v', 1.45, 1.5, 0, .36, 22, fill='timber')
-    for s in (.65, 1.1): window('u', 2.75, s, 28)
-    banner('v', 1.45, 1.22, 8); banner('v', 1.45, 1.78, 8); banner('u', 2.75, .9, 3, .2, 20)
-    for u in (.8, 1.9):
-        house(u, 1.0, u + .34, 1.5, 0, 56, 68, 'v', body='plaster') if False else None
-        box(u, 1.05, u + .34, 1.35, 46, 60, 'plaster'); gable(u, 1.05, u + .34, 1.35, 60, 72, 'v', timbered=True)
-        window('v', 1.35, u + .17, 49, .11, 8)
-    chimney(.4, .7, 50, 84); chimney(2.6, .7, 50, 84)
-    tent(.55, 2.35, .25); tent(2.5, 2.2, .25)
-    for u in (1.05, 1.95):
-        for d in (0, .42): beam((u + d, 2.25, 0), (u + d, 2.25, 13), 2)
-        beam((u, 2.25, 11), (u + .42, 2.25, 11), 1.6)
-        for k in range(4):
-            x = u + .06 + k * .1
-            beam((x, 2.42, 0), (x, 2.2, 24), 1.3, 'iron'); cone(x, 2.2, .025, 23, 29, 'iron', 4)
-    for u in (1.45, 1.68):
-        cyl(u, 2.62, .1, 2, 4, 'canvas', 10); box(u - .02, 2.54, u + .02, 2.7, 4, 5, 'team')
+    # dai sanh hai tang, tang tren do ra
+    box(.62, .28, 2.74, 1.28, 0, 30, 'stone'); box(.58, .24, 2.78, 1.34, 30, 56, 'plaster')
+    timbers('v', 1.34, .58, 2.78, 30, 56, 7); timbers('u', 2.78, .24, 1.34, 30, 56, 3)
+    box(.56, .22, 2.80, 1.36, 28, 31, 'timber')
+    for k in range(9): beam((.66 + k * .26, 1.28, 22), (.66 + k * .26, 1.37, 29), 2.4)
+    gable(.58, .24, 2.78, 1.34, 56, 98, 'u', 'slate', 'plaster', .1)
+    for u in (1.22, 1.9, 2.46):
+        box(u - .14, 1.0, u + .14, 1.28, 56, 70, 'plaster'); window('v', 1.28, u, 59, .12, 9)
+        gable(u - .14, .74, u + .14, 1.28, 70, 86, 'v', 'slate', 'plaster', .04)
+    for u in (1.0, 1.52, 2.18, 2.56): window('v', 1.34, u, 37, .13, 12)
+    window('v', 1.28, 1.15, 9, .1, 11)
+    for s in (.5, 1.02): window('u', 2.78, s, 37, .13, 12)
+    chimney(.98, .34, 60, 108, .09); chimney(2.52, .34, 60, 104, .09)
+    turret(.52, 1.42, .36, 84, 42)
+    # chai thap ben phai
+    box(2.2, 1.28, 2.78, 1.96, 0, 18, 'stone'); box(2.2, 1.28, 2.78, 1.96, 18, 31, 'plaster')
+    timbers('v', 1.96, 2.2, 2.78, 18, 31, 2); timbers('u', 2.78, 1.28, 1.96, 18, 31, 3)
+    gable(2.2, 1.2, 2.78, 1.96, 31, 53, 'v', 'slate', 'plaster', .07)
+    arch('v', 1.96, 2.49, 0, .26, 17, fill='timber')
+    # cong vom co lo chau mai, nam truoc dai sanh
+    box(1.38, 1.28, 2.02, 1.86, 0, 40, 'stone'); merlons_box(1.4, 1.3, 2.0, 1.84, 40)
+    arch('v', 1.86, 1.70, 0, .36, 29, 'pave3', 'dark')
+    banner('v', 1.86, 1.45, 12, .09, 21); banner('v', 1.86, 1.95, 12, .09, 21); steps(1.5, 1.9, 1.88)
+    # san tap
+    dummy(.9, 2.05); dummy(1.14, 2.42); target(.42, 2.4)
+    for u0 in (.93, 1.01, 1.09): beam((u0, 1.44, 0), (u0 + .03, 1.36, 27), 1.8, 'iron'); cone(u0 + .03, 1.36, .028, 27, 33, 'canvas', 5)
+    beam((.9, 1.41, 13), (1.14, 1.41, 13), 2.2)
+    tent(2.5, 2.4, .18); barrel(2.76, 2.18); crate(2.12, 2.6, .09, 0, 8)
+    wall_run(.08, 2.82, 1.4, 2.92); wall_run(2.14, 2.82, 2.92, 2.92); wall_run(2.82, 2.1, 2.92, 2.82); wall_run(.08, 1.85, .18, 2.82)
+    for u, v in ((1.44, 2.87), (2.1, 2.87), (.13, 2.87), (2.87, 2.87)): post(u, v)
 
 
-def cottage(u0, v0, u1, v1, axis):
-    house(u0, v0, u1, v1, 8, 25, 52, axis, 'thatch')
+def cottage(u0, v0, u1, v1, axis, base=9, wall=26, ridge=56):
+    house(u0, v0, u1, v1, base, wall, ridge, axis, 'thatch')
 
 
 def ENST():
-    yard(3, 3)
-    cottage(.25, .35, 1.45, 1.55, 'v')
-    arch('v', 1.55, .85, 0, .3, 17, 'timber', 'wood'); window('v', 1.55, .48, 10, .12, 8)
-    window('v', 1.55, 1.22, 10, .12, 8); banner('v', 1.55, .85, 26, .18, 17)
-    window('u', 1.45, .9, 10)
-    cottage(1.85, .25, 2.7, 1.15, 'u')
-    window('v', 1.15, 2.05, 10); arch('v', 1.15, 2.45, 0, .22, 15, 'timber', 'wood')
-    chimney(.5, .6, 30, 66); chimney(2.1, .5, 30, 62, .08)
-    awning('u', 1.45, .75, 1.5, 22, .42)
+    yard(3, 3, 'dirt')
+    cottage(.2, .24, 1.3, 1.5, 'v', 11, 31, 70)
+    arch('v', 1.5, .75, 0, .3, 18, 'timber', 'wood'); window('v', 1.5, .42, 13, .12, 9); window('v', 1.5, 1.08, 13, .12, 9)
+    window('v', 1.5, .75, 36, .14, 9)
+    cottage(1.62, .16, 2.78, .98, 'u', 9, 24, 50)
+    for u in (1.86, 2.5): window('v', .98, u, 11)
+    arch('v', .98, 2.18, 0, .24, 16, 'timber', 'wood')
+    cottage(2.04, 1.38, 2.78, 2.3, 'v', 8, 21, 44)
+    arch('v', 2.3, 2.41, 0, .24, 15, 'timber', 'wood'); window('u', 2.78, 1.84, 10)
+    chimney(.4, .44, 36, 78, .09); chimney(2.5, .34, 30, 60, .07)
+    # gieng co mai
+    cyl(1.52, 1.72, .22, 0, 10, 'stone', 12); cyl(1.52, 1.72, .15, 10, 10.6, 'water', 12)
+    for u in (1.32, 1.72): beam((u, 1.72, 0), (u, 1.72, 30), 2.6)
+    beam((1.32, 1.72, 22), (1.72, 1.72, 22), 2); beam((1.52, 1.72, 22), (1.52, 1.72, 13), .9, 'sack')
+    gable(1.28, 1.56, 1.76, 1.9, 30, 42, 'u', 'slate', 'timber', .05, False)
     # xe cho bao
-    box(1.45, 2.05, 2.35, 2.45, 8, 13, 'wood')
-    for u, z in ((1.62, 13), (1.88, 13), (2.14, 13), (1.75, 19), (2.0, 19)): sack(u, 2.25, z)
-    wheel('v', 2.5, 1.65, 9, 9); wheel('v', 2.5, 2.2, 9, 9)
-    beam((2.35, 2.15, 10), (2.75, 2.15, 2), 2); beam((2.35, 2.38, 10), (2.75, 2.38, 2), 2)
-    barrel(.45, 2.0); barrel(.7, 2.1); sack(.95, 1.95); crate(1.1, 2.4, .11)
-    fence(.15, 1.75, .15, 2.85); fence(.15, 2.85, 1.2, 2.85); fence(2.85, .3, 2.85, 2.4)
+    box(.95, 2.3, 1.75, 2.66, 8, 13, 'wood')
+    for u, z in ((1.08, 13), (1.34, 13), (1.6, 13), (1.2, 19), (1.46, 19)): sack(u, 2.48, z)
+    wheel('v', 2.71, 1.12, 9, 9); wheel('v', 2.71, 1.62, 9, 9)
+    beam((1.75, 2.4, 10), (2.1, 2.4, 2), 2); beam((1.75, 2.58, 10), (2.1, 2.58, 2), 2)
+    barrel(.35, 1.85); barrel(.55, 1.95); sack(.4, 2.2); crate(2.55, 2.62, .1, 0, 8)
+    for u, v in ((.5, 2.55), (.72, 2.62), (.4, 2.72)): cone(u, v, .09, 1.5, 12, 'moss', 7)
+    fence(.1, 1.7, .1, 2.9); fence(.1, 2.9, 1.3, 2.9); fence(2.2, 2.9, 2.9, 2.9); fence(2.9, .3, 2.9, 2.9)
 
 
 def ENBS():
     yard(2, 2)
-    box(.2, .2, 1.55, .5, 0, 34, 'stone'); box(.2, .2, .45, 1.2, 0, 34, 'stone')
-    for u, v in ((.45, 1.2), (1.0, 1.2), (1.53, 1.2), (1.53, .5)): beam((u, v, 0), (u, v, 34), 3.6)
-    beam((.45, 1.2, 33), (1.53, 1.2, 33), 3); beam((1.53, .5, 33), (1.53, 1.2, 33), 3)
-    gable(.2, .2, 1.55, 1.2, 34, 57, 'u', 'slate', 'plaster')
-    # lo ren
-    box(.85, .5, 1.45, .85, 0, 14, 'stone2'); arch('v', .85, 1.15, 2, .42, 13, 'stone', 'dark')
-    panel('v', .85, 1.0, 1.3, 3, 10, 'fire', .07); box(.95, .55, 1.35, .8, 14, 16, 'fire')
-    box(.9, .48, 1.4, .8, 26, 34, 'stone2'); chimney(1.15, .45, 34, 74, .17)
-    awning('v', 1.2, .2, .95, 28, .36)
-    box(.85, 1.55, 1.0, 1.66, 0, 8, 'timber'); box(.76, 1.53, 1.12, 1.68, 8, 12, 'iron')
-    wheel('v', 1.6, .42, 10, 8, 8, 2.6, 'stone'); beam((.28, 1.6, 0), (.42, 1.6, 10), 2); beam((.56, 1.6, 0), (.42, 1.6, 10), 2)
-    barrel(1.75, .95); crate(1.75, 1.35, .1, 0, 8)
-    banner('u', 1.55, .35, 14, .15, 15)
+    # xuong da mai thap ben trai, lo ren va ong khoi khong lo ben phai
+    box(.16, .16, 1.0, .46, 0, 30, 'stone'); box(.16, .16, .4, 1.16, 0, 30, 'stone')
+    for u in (.42, 1.0): beam((u, 1.16, 0), (u, 1.16, 30), 3.8)
+    gable(.16, .16, 1.04, 1.18, 30, 60, 'v', 'slate', 'plaster')
+    box(1.1, .2, 1.84, .9, 0, 40, 'stone2'); box(1.06, .16, 1.88, .94, 40, 44, 'pave3')
+    prism([(1.12, .22, 44), (1.82, .22, 44), (1.82, .88, 44), (1.12, .88, 44)],
+          [(1.3, .34, 66), (1.66, .34, 66), (1.66, .72, 66), (1.3, .72, 66)], 'stone')
+    box(1.32, .36, 1.64, .7, 66, 106, 'stone')
+    for z in (82, 103): box(1.28, .32, 1.68, .74, z, z + 4, 'pave3')
+    box(1.38, .42, 1.58, .64, 107, 109, 'dark'); box(1.42, .46, 1.54, .6, 109, 110, 'fire')
+    arch('v', .9, 1.47, 2, .46, 30, 'pave3', 'dark'); panel('v', .9, 1.32, 1.62, 3, 18, 'fire', .07)
+    for s in (.4, .68): window('u', 1.84, s, 16, .09, 11)
+    awning('v', 1.18, .42, .98, 25, .3)
+    # de, thung toi, da mai, gia vu khi
+    box(1.2, 1.3, 1.36, 1.42, 0, 9, 'timber'); box(1.1, 1.28, 1.48, 1.44, 9, 13, 'iron')
+    cyl(1.68, 1.22, .14, 0, 9, 'wood', 12); cyl(1.68, 1.22, .11, 9, 9.6, 'water', 12)
+    wheel('v', 1.62, .34, 11, 9, 8, 2.8, 'stone'); beam((.2, 1.62, 0), (.34, 1.62, 11), 2.2); beam((.48, 1.62, 0), (.34, 1.62, 11), 2.2)
+    for k, u in enumerate((.72, .82, .92)): beam((u, 1.72, 0), (u + .02, 1.62, 26), 1.6, 'iron'); cone(u + .02, 1.62, .028, 26, 32, 'canvas', 5)
+    beam((.68, 1.67, 12), (.96, 1.67, 12), 2.2)
+    crate(1.76, 1.66, .1, 0, 8); barrel(1.5, 1.72); banner('u', 1.04, .95, 8, .15, 17)
+    wall_run(.08, 1.86, .62, 1.94, 6); wall_run(1.86, 1.0, 1.94, 1.92, 6); post(1.9, 1.9, 13)
 
 
 def ENSW():
     yard(3, 3)
-    for k in range(9): box(.15, 1.0 + k * .2, 1.75, 1.18 + k * .2, 1.5, 3, 'plank')
-    house(1.7, .25, 2.8, 1.65, 18, 36, 62, 'v')
-    arch('v', 1.65, 2.25, 0, .5, 26); awning('u', 2.8, .45, 1.45, 27, .15)
-    window('u', 2.8, .65, 8); window('u', 2.8, 1.25, 8); banner('v', 1.65, 1.85, 10, .14, 17)
-    chimney(2.5, .55, 40, 72)
-    # khung may ban da
-    for v in (.55, 1.35):
-        beam((.35, v, 2), (.85, v, 76), 4.6, 'wood'); beam((1.35, v, 2), (.85, v, 76), 4.6, 'wood')
-        beam((.25, v, 3), (1.45, v, 3), 4.6, 'wood'); beam((.55, v, 32), (1.15, v, 32), 3, 'wood')
-    beam((.85, .45, 76), (.85, 1.45, 76), 4.6, 'timber')
-    beam((.3, .95, 96), (1.55, .95, 62), 4, 'plank')
-    box(1.38, .78, 1.72, 1.12, 36, 54, 'wood'); beam((1.55, .95, 62), (1.55, .95, 54), 1.6, 'iron')
-    beam((.3, .95, 96), (.35, 1.15, 46), 1.2, 'sack'); cyl(.35, 1.15, .07, 42, 48, 'stone2', 8)
-    for s in (.5, 1.15): wheel('v', 1.55, s, 11, 10, 8, 3)
-    wheel('v', 2.55, 2.35, 13, 12, 8, 3); wheel('v', 2.55, 1.85, 13, 12, 8, 3); box(1.75, 2.2, 2.65, 2.5, 12, 16, 'wood')
-    log(1.9, 2.0, 2.7, 4); log(1.9, 2.15, 2.7, 4); log(.3, 2.75, 1.3, 5)
-    crate(.35, 2.35); flag(2.8, 2.8, 0, 36)
+    for k in range(9): box(.15, .9 + k * .2, 1.75, 1.08 + k * .2, 2.6, 4, 'plank')
+    # xuong da va thap vuong co lo chau mai
+    house(1.7, .9, 2.8, 2.0, 20, 40, 70, 'v')
+    arch('v', 2.0, 2.25, 0, .56, 30)
+    window('u', 2.8, 1.2, 25); window('u', 2.8, 1.68, 25); banner('v', 2.0, 1.86, 10, .13, 20)
+    box(1.9, .16, 2.64, .9, 0, 92, 'stone')
+    for z in (34, 66): box(1.87, .13, 2.67, .93, z, z + 3, 'pave3')
+    merlons_box(1.92, .18, 2.62, .88, 92)
+    for face, plane, s in (('v', .9, 2.27), ('u', 2.64, .52)): arch(face, plane, s, 70, .16, 18, 'pave3', 'dark')
+    flag(2.27, .53, 95, 30)
+    # can truc banh xe tren dinh xuong
+    beam((2.0, .6, 92), (1.35, .6, 112), 3.6, 'wood'); beam((1.35, .6, 112), (1.35, .6, 74), 1.2, 'sack'); crate(1.35, .6, .09, 66, 10)
+    # may ban da khong lo
+    for v in (.4, 1.3):
+        beam((.22, v, 2), (.82, v, 96), 5.4, 'wood'); beam((1.42, v, 2), (.82, v, 96), 5.4, 'wood')
+        beam((.16, v, 4), (1.52, v, 4), 5.4, 'wood'); beam((.46, v, 42), (1.2, v, 42), 3.6, 'wood')
+        beam((.5, v, 4), (.9, v, 46), 2.6); beam((1.14, v, 4), (.74, v, 46), 2.6)
+    beam((.82, .3, 96), (.82, 1.4, 96), 5.4, 'timber')
+    beam((.18, .85, 132), (1.5, .85, 72), 5, 'plank')
+    box(1.32, .62, 1.72, 1.08, 40, 66, 'timber'); box(1.3, .6, 1.74, 1.1, 60, 64, 'iron'); beam((1.5, .85, 72), (1.52, .85, 66), 2, 'iron')
+    beam((.18, .85, 132), (.24, 1.18, 60), 1.3, 'sack'); cyl(.24, 1.18, .09, 54, 64, 'stone2', 10)
+    for s in (.42, 1.12): wheel('v', 1.46, s, 12, 11, 8, 3.4)
+    wheel('v', 2.6, 2.4, 14, 13, 8, 3.4); wheel('v', 2.6, 1.9, 14, 13, 8, 3.4); box(1.8, 2.26, 2.7, 2.56, 13, 18, 'wood')
+    log(1.8, 2.2, 2.7, 22, 3.4)
+    log(.3, 2.62, 1.4, 5); log(.3, 2.79, 1.4, 5); log(.3, 2.7, 1.4, 11)
+    for u, v in ((.35, 2.1), (.52, 2.2), (.4, 2.34)): cyl(u, v, .09, 2.6, 12, 'stone2', 8)
+    flag(2.85, 2.82, 0, 38)
 
 
 def ENUN():
     yard(3, 3)
-    box(.3, .45, 2.7, 1.9, 0, 46, 'stone')
-    gable(.3, .45, 2.7, 1.9, 46, 78, 'u', 'slate', 'stone', timbered=False)
-    box(1.05, 1.7, 1.95, 2.3, 0, 52, 'stone'); gable(1.05, 1.7, 1.95, 2.3, 52, 80, 'v', 'slate', 'stone', timbered=False)
-    arch('v', 2.3, 1.5, 24, .36, 26, 'plaster', 'glass'); arch('v', 2.3, 1.5, 0, .34, 19, 'plaster', 'timber')
-    beam((1.5, 2.38, 24), (1.5, 2.38, 50), 1.2, 'plaster')
-    for u in (.55, .85, 2.15, 2.45): arch('v', 1.9, u, 13, .17, 27, 'plaster', 'glass')
-    for s in (.75, 1.15, 1.6): arch('u', 2.7, s, 13, .18, 27, 'plaster', 'glass')
-    awning('v', 1.9, .35, 1.0, 14, .3, 4); awning('v', 1.9, 2.0, 2.65, 14, .3, 4)
-    banner('v', 2.3, 1.14, 22, .13, 20); banner('v', 2.3, 1.86, 22, .13, 20)
-    pin = [(u, v, 58) for u in (.33, 1.0, 2.0, 2.67) for v in (1.93,)] + [(2.72, .45, 58), (2.72, 1.18, 58), (1.05, 2.32, 66), (1.95, 2.32, 66), (.3, .45, 58)]
-    for u, v, z in pin:
-        box(u - .07, v - .07, u + .07, v + .07, 0, z, 'stone'); cone(u, v, .11, z, z + 17, 'stone2', 4, math.pi / 4)
-    box(1.2, .55, 1.8, 1.15, 46, 108, 'stone'); merlons_box(1.2, .55, 1.8, 1.15, 108)
-    arch('v', 1.15, 1.5, 80, .22, 20, 'plaster', 'glass'); arch('u', 1.8, .85, 80, .22, 20, 'plaster', 'glass')
-    for u, v in ((1.2, .55), (1.8, .55), (1.8, 1.15), (1.2, 1.15)): cone(u, v, .08, 114, 132, 'stone2', 4, math.pi / 4)
-    cone(1.5, .85, .3, 117, 156, 'slate', 4, math.pi / 4); cyl(1.5, .85, .025, 154, 164, 'gold', 6)
-    box(1.44, .845, 1.56, .855, 159, 161, 'gold')
-    for i in range(3): box(1.2 - i * .04, 2.3, 1.8 + i * .04, 2.45 + (2 - i) * .1, 0, 2.5 * (i + 1), 'stone2')
+    # thap thu vien bat giac co vom
+    cyl(2.36, .62, .46, 0, 96, 'stone', 8)
+    for z in (46, 92): cyl(2.36, .62, .49, z, z + 4, 'pave3', 8)
+    for i in range(6):
+        s = i / 6
+        cyl(2.36, .62, .46 * math.cos(s * math.pi / 2), 96 + 40 * math.sin(s * math.pi / 2), 96 + 40 * math.sin((i + 1) / 6 * math.pi / 2),
+            'slate' if i % 2 else 'slate2', 8, .46 * math.cos((i + 1) / 6 * math.pi / 2))
+    cyl(2.36, .62, .07, 136, 148, 'pave3', 8); cone(2.36, .62, .11, 148, 160, 'gold', 8)
+    for a in (1.18, .4):
+        cu, cv = 2.36 + .45 * math.cos(a), .62 + .45 * math.sin(a)
+        box(cu - .035, cv - .035, cu + .035, cv + .035, 60, 80, 'glass')
+    # giang duong kieu nha tho
+    box(.3, .8, 2.62, 1.86, 0, 50, 'stone')
+    gable(.3, .8, 2.62, 1.86, 50, 88, 'u', 'slate', 'stone', timbered=False)
+    for u in (.5, .86, 2.1, 2.44): arch('v', 1.86, u, 14, .17, 30, 'pave3', 'glass')
+    for s in (1.1, 1.56): arch('u', 2.62, s, 14, .18, 30, 'pave3', 'glass')
+    for u in (.32, .68, 1.04, 1.96, 2.28, 2.6):                  # tru bo tuong co chop
+        box(u - .06, 1.84, u + .06, 2.04, 0, 36, 'stone2'); box(u - .05, 1.84, u + .05, 1.98, 36, 54, 'stone2'); cone(u, 1.91, .09, 54, 72, 'slate2', 4, math.pi / 4)
+    # cong chinh: dau hoi cao, cua so hoa hong
+    box(1.14, 1.6, 1.88, 2.34, 0, 64, 'stone'); gable(1.14, 1.6, 1.88, 2.34, 64, 100, 'v', 'slate', 'stone', timbered=False)
+    wheel('v', 2.36, 1.51, 50, 13, 8, 3, 'pave3'); panel('v', 2.34, 1.43, 1.59, 42, 58, 'glass', .02)
+    arch('v', 2.34, 1.51, 0, .38, 27, 'pave3', 'timber'); steps(1.3, 1.72, 2.37)
+    for u in (1.14, 1.88):
+        box(u - .08, 2.28, u + .08, 2.42, 0, 72, 'stone2'); cone(u, 2.35, .12, 72, 102, 'slate2', 4, math.pi / 4)
+        banner('v', 2.42, u, 30, .1, 26)
+    # thap chuong ben trai
+    box(.24, .2, .86, .82, 0, 114, 'stone')
+    for z in (44, 82, 110): box(.21, .17, .89, .85, z, z + 3.5, 'pave3')
+    for face, plane, s in (('v', .82, .55), ('u', .86, .51)): arch(face, plane, s, 88, .2, 21, 'pave3', 'dark')
+    spire(.26, .22, .84, .8, 114, 46); flag(.55, .51, 158, 16)
+    for u, v in ((.45, 2.5), (2.5, 2.5)): cyl(u, v, .16, 1.5, 6, 'stone2', 10); cone(u, v, .13, 6, 26, 'moss', 8)
+    wall_run(.1, 2.82, 1.1, 2.9, 6); wall_run(1.94, 2.82, 2.9, 2.9, 6); post(.14, 2.86, 12); post(2.86, 2.86, 12)
 
 
 def ENGT():
     ZS[0] = .72
-    yard(1, 1, 'dirt')
-    cyl(.5, .5, .4, 0, 10, 'stone2', 16, .36); cyl(.5, .5, .33, 10, 62, 'stone', 16, .29)
-    arch('v', .815, .5, 0, .24, 17, 'stone2', 'timber')
-    banner('v', .79, .5, 30, .2, 22)
-    window('u', .8, .5, 36, .07, 10, 'stone2')
-    cyl(.5, .5, .31, 62, 66, 'timber', 16, .44); cyl(.5, .5, .44, 66, 80, 'wood', 16)
+    yard(1, 1)
+    cyl(.5, .5, .42, 0, 16, 'stone2', 16, .35); cyl(.5, .5, .32, 16, 64, 'stone', 16, .29)
+    for z in (16, 40): cyl(.5, .5, .345 if z == 16 else .325, z, z + 3, 'pave3', 16)
+    arch('v', .83, .5, 0, .24, 18, 'pave3', 'timber')
+    banner('v', .8, .5, 30, .2, 24)
+    window('u', .8, .5, 38, .07, 10, 'pave3')
+    for i in range(12):                                        # dam do san go
+        a = 2 * math.pi * i / 12
+        beam((.5 + .29 * math.cos(a), .5 + .29 * math.sin(a), 56), (.5 + .45 * math.cos(a), .5 + .45 * math.sin(a), 68), 3)
+    cyl(.5, .5, .44, 66, 82, 'wood', 16); cyl(.5, .5, .47, 66, 69, 'timber', 16); cyl(.5, .5, .47, 80, 83, 'timber', 16)
     for i in range(16):
         a = 2 * math.pi * i / 16
-        beam((.5 + .445 * math.cos(a), .5 + .445 * math.sin(a), 66), (.5 + .445 * math.cos(a), .5 + .445 * math.sin(a), 80), 2)
-    for k in (70, 72): cyl(.5, .5, .446, k, k + .8, 'dark', 16)
-    merlons_ring(.5, .5, .47, 80, 10)
-    cyl(.5, .5, .24, 83, 96, 'stone', 12); cone(.5, .5, .36, 95, 122, 'slate', 12)
-    flag(.5, .5, 120, 18)
+        beam((.5 + .445 * math.cos(a), .5 + .445 * math.sin(a), 66), (.5 + .445 * math.cos(a), .5 + .445 * math.sin(a), 82), 2)
+        if i % 2: box(.5 + .45 * math.cos(a) - .022, .5 + .45 * math.sin(a) - .022, .5 + .45 * math.cos(a) + .022, .5 + .45 * math.sin(a) + .022, 71, 77, 'dark')
+    for k in range(5):
+        s = k / 5
+        cone(.5, .5, .54 * (1 - s), 83 + 40 * s * .78, 83 + 40 * (s * .78 + .34 if k < 4 else 1.04), 'slate' if k % 2 else 'slate2', 16, k * .2)
+    flag(.5, .5, 122, 20)
 
 
 def tower(u, v, h, r=.36):
-    cyl(u, v, r + .06, 0, 12, 'stone2', 16, r); cyl(u, v, r, 12, h, 'stone', 16, r - .02)
-    cyl(u, v, r - .02, h - 4, h, 'stone', 16, r + .05); merlons_ring(u, v, r + .06, h, 9)
+    cyl(u, v, r + .08, 0, 16, 'stone2', 16, r); cyl(u, v, r, 16, h, 'stone', 16, r - .02)
+    for z in (16, h * .55): cyl(u, v, r + .025, z, z + 3, 'pave3', 16)
+    cyl(u, v, r - .02, h - 6, h, 'stone', 16, r + .06); merlons_ring(u, v, r + .07, h, 9)
     for z in (h * .42, h * .68):
         panel('v', v + r - .025, u - .03, u + .03, z, z + 10, 'dark'); panel('u', u + r - .025, v - .03, v + .03, z, z + 10, 'dark')
 
 
 def ENSH(manned=False):
     yard(4, 4)
-    tower(.65, .65, 76); tower(3.3, .65, 76)
+    tower(.65, .65, 84)
+    for z in range(5):                                          # mai non thap sau
+        s = z / 5
+        cone(.65, .65, .36 * (1 - s), 88 + 34 * s * .78, 88 + 34 * (s * .78 + .34 if z < 4 else 1.04), 'slate' if z % 2 else 'slate2', 16, z * .2)
+    tower(3.3, .65, 84)
+    for z in range(5):
+        s = z / 5
+        cone(3.3, .65, .36 * (1 - s), 88 + 34 * s * .78, 88 + 34 * (s * .78 + .34 if z < 4 else 1.04), 'slate' if z % 2 else 'slate2', 16, z * .2)
     box(.65, .5, 3.3, .8, 0, 46, 'stone'); box(.5, .65, .8, 3.3, 0, 46, 'stone')
     merlons_box(.75, .52, 3.2, .76, 46); merlons_box(.52, .75, .76, 3.2, 46)
-    box(1.2, 1.15, 2.6, 2.45, 0, 104, 'stone'); merlons_box(1.2, 1.15, 2.6, 2.45, 104)
-    box(1.55, 1.45, 2.25, 2.1, 104, 122, 'stone2'); merlons_box(1.55, 1.45, 2.25, 2.1, 122)
-    for u in (1.5, 1.9, 2.3): arch('v', 2.45, u, 66, .16, 19, 'stone2', 'glass')
-    for s in (1.55, 2.05): arch('u', 2.6, s, 66, .16, 19, 'stone2', 'glass')
-    flag(1.9, 1.75, 131, 24)
+    # thap chinh bon chop goc, nha sanh mai ngoi tua vao
+    box(1.2, 1.1, 2.4, 2.2, 0, 112, 'stone')
+    for z in (40, 76, 108): box(1.17, 1.07, 2.43, 2.23, z, z + 3.5, 'pave3')
+    merlons_box(1.22, 1.12, 2.38, 2.18, 112)
+    spire(1.5, 1.35, 2.1, 1.95, 122, 40); box(1.52, 1.37, 2.08, 1.93, 112, 124, 'stone2')
+    for u, v in ((1.2, 1.1), (2.4, 1.1), (2.4, 2.2), (1.2, 2.2)):
+        cyl(u, v, .15, 84, 132, 'stone', 12); cyl(u, v, .18, 128, 132, 'pave3', 12); cone(u, v, .22, 132, 160, 'slate', 12)
+    for u in (1.5, 1.9): arch('v', 2.2, u, 68, .16, 20, 'pave3', 'glass')
+    arch('v', 2.2, 1.7, 88, .18, 18, 'pave3', 'glass')
+    for s in (1.4, 1.85): arch('u', 2.4, s, 68, .16, 20, 'pave3', 'glass')
+    house(2.34, 1.25, 2.95, 2.5, 34, 54, 82, 'v')
+    flag(1.8, 1.65, 164, 20)
     box(.65, 3.15, 3.3, 3.45, 0, 46, 'stone'); box(3.15, .65, 3.45, 3.3, 0, 46, 'stone')
     merlons_box(.75, 3.18, 3.2, 3.42, 46); merlons_box(3.18, .75, 3.42, 3.2, 46)
     tower(.65, 3.3, 76); tower(3.3, 3.3, 76)
-    for u, v in ((.65, .65), (3.3, .65), (.65, 3.3)): flag(u, v, 79, 24)
-    box(1.45, 3.2, 2.5, 3.62, 0, 66, 'stone'); merlons_box(1.45, 3.2, 2.5, 3.62, 66)
-    arch('v', 3.62, 1.975, 0, .52, 34, 'stone2', 'dark')
+    for u, v in ((.65, 3.3), (3.3, 3.3)): flag(u, v, 79, 24)
+    flag(.65, .65, 122, 18); flag(3.3, .65, 122, 18)
+    # cong thanh hai thap tron
+    box(1.5, 3.2, 2.45, 3.62, 0, 66, 'stone'); merlons_box(1.52, 3.24, 2.43, 3.58, 66)
+    for u in (1.46, 2.49):
+        cyl(u, 3.52, .2, 0, 78, 'stone', 14); cyl(u, 3.52, .23, 74, 78, 'pave3', 14); cone(u, 3.52, .28, 78, 108, 'slate', 14)
+    arch('v', 3.62, 1.975, 0, .52, 36, 'pave3', 'dark')
     for k in range(5): beam((1.77 + k * .1, 3.69, 0), (1.77 + k * .1, 3.69, 31), 1.6, 'wood')
     for z in (10, 20): beam((1.73, 3.695, z), (2.22, 3.695, z), 1.4, 'iron')
-    banner('v', 3.62, 1.57, 28); banner('v', 3.62, 2.38, 28); banner('u', 3.45, 1.9, 14, .2, 22)
+    banner('v', 3.62, 1.975, 40, .18, 22); banner('u', 3.45, 1.9, 14, .2, 22); banner('v', 3.45, 1.0, 14, .14, 20); banner('v', 3.45, 2.9, 14, .14, 20)
     for i in range(8):
-        face, plane, s = ('v', 3.45, (1.05, 1.25, 2.75, 2.95)[i % 4]) if i < 4 else ('u', 3.45, (1.3, 1.6, 2.3, 2.7)[i % 4])
+        face, plane, s = ('v', 3.45, (.9, 1.18, 2.72, 3.0)[i % 4]) if i < 4 else ('u', 3.45, (1.3, 1.6, 2.3, 2.7)[i % 4])
         panel(face, plane, s - .045, s + .045, 22, 35, 'dark')
         if manned:
             panel(face, plane, s - .03, s + .03, 24, 30, 'canvas', .045); panel(face, plane, s - .022, s + .022, 30, 34, 'sack', .05)
     if manned:
-        for u in (1.3, 1.9, 2.5): cyl(u, 2.38, .07, 113, 120, 'team', 8); cyl(u, 2.38, .045, 120, 125, 'iron', 8)
+        for u in (1.4, 1.8, 2.2): cyl(u, 2.12, .07, 121, 128, 'team', 8); cyl(u, 2.12, .045, 128, 133, 'iron', 8)
 
 
-# ten: (ham, o rong, o sau, cao nhat tinh bang diem anh)
 def ENFM():
     """ruong lua: luong dat, lua chin, kho nho, bu nhin, coi rom"""
-    yard(3, 3)
+    yard(3, 3, 'dirt')
     rng = random.Random(7)
     for row in range(9):
         v = 1.18 + row * .19
@@ -563,8 +749,16 @@ def ENFM():
             u += .085
     house(.3, .22, 1.35, .9, 12, 24, 44, 'u', 'thatch', 'stone2', 'wood')
     arch('v', .9, .82, 0, .34, 17, fill='timber')
-    for u, v, r in ((1.75, .45, .2), (2.2, .62, .16)):                     # coi rom
-        cyl(u, v, r, 0, 12, 'thatch', 12); cone(u, v, r + .03, 12, 24, 'thatch', 12)
+    cyl(2.2, .55, .38, 0, 12, 'stone2', 12, .34); cyl(2.2, .55, .33, 12, 52, 'plaster', 12, .25)   # coi xay gio
+    cyl(2.2, .55, .29, 50, 54, 'timber', 12); cone(2.2, .55, .34, 54, 76, 'thatch', 12)
+    arch('v', .91, 2.2, 0, .2, 16, fill='timber')
+    for du, dz in ((1, 1), (-1, -1), (1, -1), (-1, 1)):                    # bon canh quat
+        at = lambda d, off=0: F('v', .93, 2.2 + (du * d + off * -du * .7) / L * .72) + (52 + (dz * d + off * dz * .7) * .72,)
+        beam(at(3), at(46), 2.4)
+        for d in range(14, 46, 5): beam(at(d), at(d, 11), 2.2, 'canvas')
+        beam(at(14, 11), at(44, 11), 1.6)
+    cyl(2.2, .95, .045, 49, 55, 'iron', 8)
+    cyl(1.62, .38, .18, 0, 11, 'thatch', 12); cone(1.62, .38, .21, 11, 22, 'thatch', 12)   # cot rom
     sack(2.55, .35); sack(2.62, .6); barrel(1.55, .75)
     beam((2.45, 1.05, 0), (2.45, 1.05, 26), 2.2); beam((2.2, 1.05, 19), (2.7, 1.05, 19), 1.8)
     box(2.37, 1.01, 2.53, 1.09, 11, 21, 'team'); cyl(2.45, 1.05, .06, 22, 28, 'sack', 8); cone(2.45, 1.05, .13, 27, 33, 'thatch', 10)
@@ -572,13 +766,13 @@ def ENFM():
     fence(.08, 2.92, 2.92, 2.92); fence(2.92, 1.1, 2.92, 2.92); fence(.08, 1.1, .08, 2.92)
 
 
-SITES = dict(ENFM=(ENFM, 3, 3, 64), ENTC=(ENTC, 3, 3, 144), ENLM=(ENLM, 2, 2, 68), ENWH=(ENWH, 3, 3, 76), ENBR=(ENBR, 3, 3, 90),
-             ENST=(ENST, 3, 3, 72), ENBS=(ENBS, 2, 2, 80), ENSW=(ENSW, 3, 3, 100), ENUN=(ENUN, 3, 3, 166),
-             ENGT=(ENGT, 1, 1, 102), ENSH=(ENSH, 4, 4, 158))
+SITES = dict(ENFM=(ENFM, 3, 3, 96), ENTC=(ENTC, 3, 3, 176), ENLM=(ENLM, 2, 2, 92), ENWH=(ENWH, 3, 3, 116), ENBR=(ENBR, 3, 3, 150),
+             ENST=(ENST, 3, 3, 84), ENBS=(ENBS, 2, 2, 122), ENSW=(ENSW, 3, 3, 136), ENUN=(ENUN, 3, 3, 182),
+             ENGT=(ENGT, 1, 1, 110), ENSH=(ENSH, 4, 4, 180))
 
 
 def canvas(n, m, top):
-    half_w = 30 * max(n, m) + 16
+    half_w = 30 * max(n, m) + 16 + top // 2                    # chua ca bong cua nha cao
     half_h = max(top + 8, 15 * (n + m) + 12)
     return 2 * half_w, 2 * int(half_h)
 
@@ -617,6 +811,10 @@ def setup(W, H):
     sun((.95, .12, .9), 3.6, 4, (1, .95, .86)); sun((.1, .9, .7), .7, 30, (.82, .88, 1))
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
     bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = (.5, .56, .66, 1); bg.inputs[1].default_value = .5
+    if OCCLUDE[0]:                                           # cong trinh: nang gat, bong sau
+        key, fill = [o.data for o in sc.collection.objects if o.type == 'LIGHT'][:2]
+        key.energy, key.angle, key.color = 4.6, math.radians(1.5), (1, .91, .76)
+        fill.energy, fill.color = .45, (.66, .76, 1); bg.inputs[1].default_value = .3
     return sc
 
 
