@@ -14,11 +14,11 @@ from units import V, lerp, polar, keys
 
 U.B.STYLE.update(pale=((236, 228, 210), None, None, .18), palemane=((196, 184, 160), None, None, .15),
                  beard=((176, 88, 34), None, None, .3), hide=((150, 104, 66), (96, 66, 40), (6, 5), .3),
-                 clubwood=((104, 66, 34), None, None, .25),
+                 clubwood=((104, 66, 34), None, None, .25), mailhi=((116, 122, 138), None, None, .7),
                 iron=((112, 118, 130), None, None, .15), gold=((236, 190, 62), None, None, .08))
 U.SHINY.update(gold=(.6, .32), iron=(.6, .45))
 base_hands, base_weapon, base_soldier, base_down, base_knight = U.hands, U.weapon, U.soldier, U.soldier_down, U.knight
-LIKE = dict(frma='enls', frar='enlb', frtx='envil', frfu='enaq', frml='envil')           # cung kieu cam vu khi
+LIKE = dict(frma='enls', frar='enlb', frtx='envil', frfu='enaq')           # cung kieu cam vu khi
 
 
 def fleur(b, c, axis='f', s=1.0, m='gold'):
@@ -48,7 +48,7 @@ def tower_shield(b, c):
 
 
 def battle_axe(b, R, pitch):
-    d = polar(pitch); head = R + d * 11; side = V(-d.z, 0, d.x)
+    d = polar(pitch); head = R + d * 11; side = V(d.z, 0, -d.x)          # luoi quay ve truoc, theo chieu chem
     b.tube(R - d * 3, head + d * 2.2, .9, .9, 'shaft', n=6); b.ball(R - d * 3.2, 1.2, 1.2, 1.2, 'gold', n=6)
     b.slab([head - d * 1.2, head + d * 1.5, head + d * 4.6 + side * 6.0, head + side * 7.2, head - d * 4.4 + side * 5.6], (0, 1.2, 0), 'blade')
     b.tube(head, head - side * 3.0, .9, .15, 'steel', n=5)                   # mo nhon sau luoi
@@ -56,15 +56,75 @@ def battle_axe(b, R, pitch):
 
 
 def goedendag(b, R, pitch):
-    """goedendag theo tranh cameo: can go dai, ong sat tan dinh, mui thep hinh thoi"""
-    d = polar(pitch); grip = R - d * 6; neck = R + d * 11
-    b.tube(grip, neck, .85, 1.25, 'clubwood', n=8)
-    b.tube(neck - d * .4, neck + d * 2.6, 1.75, 1.75, 'steel', n=10)
-    b.tube(neck + d * 2.6, neck + d * 5.0, .9, 1.9, 'blade', n=4)
-    b.tube(neck + d * 5.0, neck + d * 10.5, 1.9, .1, 'blade', n=4)
+    """giao cua dan quan theo tranh cameo: can go dai, co sat tan dinh, mui thep hinh thoi to"""
+    d = polar(pitch); butt = R - d * 11; neck = R + d * 13
+    b.tube(butt, neck, .8, 1.0, 'clubwood', n=8)
+    b.ball(butt, 1.1, 1.1, 1.1, 'iron', n=6)
+    b.tube(neck - d * .4, neck + d * 2.6, 1.7, 1.5, 'steel', n=10)
+    b.tube(neck + d * .6, neck + d * 1.2, 1.95, 1.95, 'iron', n=10)
+    b.tube(neck + d * 2.6, neck + d * 5.4, .8, 2.3, 'blade', n=4)
+    b.tube(neck + d * 5.4, neck + d * 12.0, 2.3, .1, 'blade', n=4)
+
+
+def militia_hands(j, act, t):
+    """dung va di: giao dung thang, lech ra ngoai than; danh: dam hai tay"""
+    c = j['chest']; sway = math.sin(t) * 1.4 if act == 'walk' else 0
+    L, R = c + V(1.2 - sway, 6.0, -5.2), c + V(2.6 + sway * .4, -7.4, -3.0); pitch = 82
+    if act == 'fire':
+        reach = keys(t, 1, -3, -2, 7, 8, 3)
+        R = c + V(reach, -4.4, -4.0); L = R + V(6.0, 6.6, .6); pitch = keys(t, 40, 10, 5, 0, 0, 22)
+    if act == 'cheer': R = c + V(1, -6.4, 4 + 1.5 * math.sin(t * 6.3)); pitch = 88
+    if j['prone']: L, R, pitch = V(13, 2.0, 3.4), V(8, -4.4, 3.0), 7
+    return L, R, dict(pitch=pitch)
+
+
+def militia_head(b, j):
+    """mat ro, luoi xich sang om co va vai, mu sat vanh doi cao co dai tan dinh"""
+    h = j['head']
+    U.face(b, j)
+    b.ball(h + V(-1.4, 0, -.5), 2.7, 3.3, 3.1, 'mailhi')                      # mu luoi om gay va ma
+    b.ball(h + V(2.0, 0, -.5), 1.4, 2.0, 2.0, 'skin', n=10)                   # mat nho ra khoi mu luoi
+    for k in (-1, 1): b.ball(h + V(3.2, k * .9, .1), .55, .55, .5, 'black', n=6)
+    b.tube(j['neck'] + V(0, 0, -1.4), j['neck'] + V(0, 0, .6), 3.6, 2.7, 'mailhi', n=12, caps=False)   # khan xich phu vai
+    b.tube(h + V(-.5, 0, 3.0), h + V(-.5, 0, 3.7), 5.2, 3.6, 'steel', n=14, caps=False, smooth=False)  # vanh
+    b.tube(h + V(-.5, 0, 3.7), h + V(-.5, 0, 4.6), 3.4, 3.2, 'black', n=12, caps=False, smooth=False)  # dai tan dinh
+    b.tube(h + V(-.5, 0, 4.6), h + V(-.5, 0, 7.2), 3.2, .3, 'steel', n=12)                             # chop nhon
+    b.ball(h + V(-.5, 0, 7.2), .6, .6, .6, 'steel', n=6)
+
+
+def militia_body(b, j, wave):
+    """ao bong trang, ao khoac mau phe co dai den"""
+    c, p = j['chest'], j['pelvis']
+    U.torso(b, j, 'team', belt='leather')
+    down = (p - c).normalized()
+    b.tube(lerp(p, c, .1), p + down * 6.4, 3.3, 4.6, 'pale', n=12, caps=False, smooth=False)    # vat ao bong lo duoi ao khoac
+    b.tube(lerp(p, c, .15), p + down * 5.0, 3.6, 4.9, 'team', n=12, caps=False, smooth=False)
+    b.ball(lerp(p, c, .18), 3.8, 3.9, .9, 'leather', n=12)
+    for s in (1, -1):                                        # dai den cheo truoc va sau lung
+        b.tube(c + V(3.8 * s, 4.0, 2.6), p + V(3.2 * s, -3.6, 1.2), 1.35, 1.35, 'black', n=6)
+    militia_head(b, j)
+
+
+def militia_arm(b, j, side, hand):
+    """tay ao bong day co duong chan, gang da"""
+    sh = j['sh' + side]; e = U.elbow(sh, hand, 1 if side == 'L' else -1)
+    b.limb(sh, e, 2.65, 2.2, 'pale'); b.limb(e, lerp(e, hand, .68), 2.2, 1.7, 'pale')
+    b.limb(lerp(e, hand, .66), hand, 1.75, 1.35, 'leather'); b.ball(hand, 1.55, 1.55, 1.55, 'leather', n=8)
+    for a, z, r in ((sh, e, 2.25), (e, hand, 1.9)):
+        for u in (.3, .7):                                   # duong chan bong
+            q = lerp(a, z, u); step = (z - a).normalized() * .25
+            b.tube(q - step, q + step, r * 1.12, r * 1.12, 'leather', n=8, caps=False)
+
+
+def lunge(j, t):
+    """dam: nguoi lui lay da roi lao ve truoc, chan trai buoc len"""
+    d = keys(t, 0, -1.2, -.6, 2.8, 2.8, 1.0)
+    for k in ('chest', 'neck', 'head', 'shL', 'shR'): j[k] = j[k] + V(d, 0, -.25 * max(0, d))
+    j['pelvis'] = j['pelvis'] + V(d * .5, 0, 0); j['kneeL'] = j['kneeL'] + V(d * .9, 0, 0); j['footL'] = j['footL'] + V(d * 1.3, 0, 0)
 
 
 def hands(code, j, act, t):
+    if code == 'frml': return militia_hands(j, act, t)
     return base_hands(LIKE.get(code, code), j, act, t)
 
 
@@ -86,6 +146,7 @@ def weapon(b, code, j, L, R, info):
 
 def soldier(code, j, act, t, b):
     if not code.startswith('fr'): return base_soldier(code, j, act, t, b)
+    if code == 'frml' and act == 'fire' and not j['prone']: lunge(j, t)
     L, R, info = hands(code, j, act, t)
     c, p = j['chest'], j['pelvis']
     wave = math.sin(t) if act == 'walk' else 0
@@ -100,12 +161,10 @@ def soldier(code, j, act, t, b):
         b.ball(h + V(-.8, 0, .7), 3.2, 3.2, 3.1, 'team'); b.limb(h + V(-2.4, 0, .6), h + V(-4.4, 0, -2.2), 1.9, .5, 'team')
         sleeve, glove = 'white', 'leather'
     elif code == 'frml':                                     # dan quan theo tranh cameo
-        U.torso(b, j, 'team', skirt='team', belt='leather')
-        b.tube(c + V(3.5, 3.6, 2.0), p + V(2.9, -3.4, 1.2), 1.25, 1.25, 'black', n=6)        # dai den cheo nguc
-        b.tube(c + V(-3.5, 3.6, 2.0), p + V(-2.9, -3.4, 1.2), 1.25, 1.25, 'black', n=6)
-        U.helm(b, j, 'kettle'); h = j['head']
-        b.ball(h + V(-1.0, 0, -.8), 3.0, 3.4, 3.0, 'mail'); b.ball(j['neck'] + V(0, 0, -.1), 3.1, 3.7, 1.9, 'mail')   # luoi xich
-        sleeve, glove = 'white', 'leather'
+        militia_body(b, j, wave)
+        for side, hand in (('L', L), ('R', R)): militia_arm(b, j, side, hand)
+        weapon(b, code, j, L, R, info)
+        return
     elif code == 'frtx':                                     # tay tran, rau do, dai da
         U.torso(b, j, 'leather', skirt='team', belt='gold')
         U.face(b, j); h = j['head']
@@ -132,13 +191,15 @@ def soldier_down(code, j, b, flail, u):
     U.legs_mesh(b, j, armour=code == 'frma')
     body = 'leather' if code == 'frtx' else 'team'
     U.torso(b, j, body, skirt='team', shoulders='steel' if code == 'frma' else None)
-    if code in ('frma', 'frml'): U.helm(b, j, 'kettle')
+    if code == 'frma': U.helm(b, j, 'kettle')
+    elif code == 'frml': militia_head(b, j)
     elif code == 'frfu': U.face(b, j); b.ball(j['head'] + V(0, 0, 2.6), 3.6, 3.6, 2.0, 'black')
     else: U.face(b, j); b.ball(j['head'] + V(-.6, 0, 1), 3.2, 3.2, 2.8, 'beard' if code == 'frtx' else 'team')
     L = c + V(1 + 3 * flail, 5 + 2 * flail, -4 + 7 * flail); R = c + V(1 + 2 * flail, -5 - 2 * flail, -4 + 9 * flail)
     glove = 'skin' if code == 'frtx' else 'leather'
     sleeve = 'skin' if code == 'frtx' else 'mail' if code == 'frma' else 'white'
-    U.arm(b, j, 'L', L, sleeve, glove); U.arm(b, j, 'R', R, sleeve, glove)
+    if code == 'frml': militia_arm(b, j, 'L', L); militia_arm(b, j, 'R', R)
+    else: U.arm(b, j, 'L', L, sleeve, glove); U.arm(b, j, 'R', R, sleeve, glove)
     if u < .5:
         if code == 'frma': battle_axe(b, R, 70)
         elif code == 'frml': goedendag(b, R, 70)

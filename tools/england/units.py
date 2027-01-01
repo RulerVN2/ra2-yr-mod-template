@@ -418,7 +418,7 @@ def weapon(b, code, j, L, R, info):
     elif code == 'enbm':
         base, d = info['base'], info['d']
         b.tube(base - d * 9, base + d * 15, .75, .75, 'shaft', n=6)
-        head = base + d * 15; side = V(-d.z, 0, d.x)
+        head = base + d * 15; side = V(d.z, 0, -d.x)         # luoi cau liem quay ve truoc
         b.slab([head + side * .6, head + d * 2.4 + side * 4.8, head + d * 6.6 + side * 3.8, head + d * 5 + side * .5], (0, .9, 0), 'blade')
         b.slab([head - side * .6, head + d * 1.6 - side * 4.0, head + d * 2.8 - side * .6], (0, .9, 0), 'blade')
         b.tube(head + d * 4, head + d * 10, .85, .05, 'blade', n=4)
