@@ -37,6 +37,12 @@ py -3.13 -m venv .venv
 
 Chuẩn: ô 60x30, tâm khung ảnh là góc trên của nền móng, bảng màu đơn vị (màu phe 16-31), 3 trạng thái (ENSH 4) kèm bóng, cảnh xây 20 khung. Cameo: xem mục "Cameo phe Anh".
 
+`english_build.py` là bản nâng cấp đang dùng cho 9 công trình (mọi nhà trừ ENFM, lấy từ bộ ruộng): cùng chất lượng với nhà Pháp (sân đất, cửa sổ chi tiết, ánh sáng ấm), mái ngói đỏ nâu, tháp Norman có răng cưa. Chạy nó sau `build.py`, nếu không sẽ ra hình cũ:
+
+```powershell
+.\.venv\Scripts\python tools/england/english_build.py <unittem.pal> assets/buildings [ENTC ...] [--quick]
+```
+
 ## Đơn vị Anh
 `tools/england/units.py` dựng 8 bộ binh (287 khung: đứng, đi, bắn, nghỉ, chết, nằm, bò, mừng; dân làng thêm 48 khung gánh quặng) và 4 xe, thuyền (32 hướng, có cảnh chạy và bắn) bằng Blender, bảng màu đơn vị chuẩn:
 
