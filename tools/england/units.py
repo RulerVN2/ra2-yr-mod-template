@@ -940,8 +940,8 @@ def mast(b, f, z, height, yard_w, sail_h, billow, wave, emblem, flag_len):
         for j in range(rows):
             u, v = (i + .5) / cols * 2 - 1, (j + .5) / rows
             m = 'sail'
-            if emblem and abs(u) < .5 and .16 < v < .84 - abs(u) * .5:
-                m = 'white' if abs(u) < .09 or .38 < v < .5 else 'team'
+            if emblem and (abs(u) < .17 or .4 < v < .6):        # thap tu Thanh George chay het la buom
+                m = 'team'
             elif j in (0, rows - 1): m = 'team'
             b.add([b.w(turn(p)) for p in (pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1))], [[0, 1, 2, 3]], m)
     for side in (-1, 1):
