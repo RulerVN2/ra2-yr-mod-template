@@ -29,3 +29,12 @@ class RulesTest(unittest.TestCase):
             self.assertRegex(art, r"(?m)^ToOverlay=%s$" % ma)
             b = open(os.path.join(walls, ma.lower() + ".shp"), "rb").read()
             self.assertEqual(int.from_bytes(b[6:8], "little"), 96)      # 16 kieu noi x 3 muc hong + bong
+
+    def test_cong_thanh(self):
+        t = open(MOD, encoding="latin1").read()
+        walls = os.path.join(os.path.dirname(MOD), "..", "assets", "walls")
+        for ma in ("ENGA", "ENGB", "FRGA", "FRGB"):
+            self.assertRegex(t, r"(?ms)^\[%s\]\s*\n(?:(?!^\[).)*?^Gate=yes" % ma)
+            for ten, n in ((ma, 42), (ma + "mk", 40)):       # cong: 10 mo + 10 hong + 1 do nat; xay: 20; kem bong
+                b = open(os.path.join(walls, ten.lower() + ".shp"), "rb").read()
+                self.assertEqual(int.from_bytes(b[6:8], "little"), n, ten)
