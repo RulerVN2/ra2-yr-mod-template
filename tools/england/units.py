@@ -4,7 +4,7 @@ Chay: python tools/england/units.py <unittem.pal> <thu muc ra> [MA ...] [--quick
 --quick chi ket xuat vai khung tieu bieu ra <ma>.shp de xem thu.
 
 Don vi do dai: 1 = 1 diem anh man hinh. Toa do cuc bo (truoc, trai, cao).
-Huong 0 quay len man hinh, dem nguoc chieu kim dong ho (bo binh 8 huong, xe 32).
+Huong 0 quay len man hinh. Bo binh 8 huong dem nguoc chieu kim dong ho; xe 32 huong dem THEO chieu kim dong ho.
 Bo binh: xem SEQ ben duoi. Xe: dung 0-31, chay 32-159 (4 khung/huong), ban 160-351 (6 khung/huong).
 """
 import math, os, sys, tempfile
@@ -1029,7 +1029,7 @@ def build_vehicle(code, pal, out, tmp, quick):
     if quick and code in NOFIRE: todo = [t for t in todo if t[1] != 'fire']
     bodies = [None] * len(todo); shadows = [None] * len(todo)
     for at, anim, face_, k in todo:
-        clear(); model(Body(2 * math.pi * face_ / 32), anim, k)
+        clear(); model(Body(-2 * math.pi * face_ / 32), anim, k)          # game danh so huong THEO chieu kim dong ho
         bodies[at], shadows[at] = R.frame()
     open(f'{out}/{code}.shp', 'wb').write(ghi_shp(bodies + shadows))
     clipped = any(f[0].any() or f[-1].any() or f[:, 0].any() or f[:, -1].any() for f in bodies)

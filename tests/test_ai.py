@@ -29,6 +29,6 @@ class AiTest(unittest.TestCase):
 
     def test_may_duoc_phep_xay(self):
         for khoa in ("BuildPower", "BuildRefinery", "BuildBarracks", "BuildTech", "BuildWeapons", "BuildRadar"):
-            for ma in self.r["AI"][khoa].split(","):
+            for ma in [m for m in self.r["AI"][khoa].split(",") if m[:2] in ("EN", "FR")]:   # muc goc nam o INI nen
                 self.assertEqual(self.r[ma]["AIBuildThis"], "yes", ma)
                 self.assertEqual(self.r[ma]["AIBasePlanningSide"], "0" if ma[:2] == "EN" else "1", ma)

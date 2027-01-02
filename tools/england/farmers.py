@@ -67,7 +67,7 @@ def build(code, pal, out, tmp, quick):
     bodies, shadows = [], []
     for face_, k in todo:
         U.clear()
-        b = U.Body(2 * math.pi * face_ / 32)
+        b = U.Body(-2 * math.pi * face_ / 32)          # game danh so huong THEO chieu kim dong ho
         b.size, b.fat = U.INF_SIZE * 1.04, U.INF_FAT
         farmer(code, None if not k else 2 * math.pi * (k - 1) / 8, b)
         body, sh = R.frame(); bodies.append(body); shadows.append(sh)
