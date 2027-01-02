@@ -162,7 +162,7 @@ def main(argv=None):
         ini[n] = m.bytes(); print(n, '|', ', '.join(m.log) or 'giu nguyen', f'| {m.count} dong them')
         for x in sorted(set(m.notes)): print('   luu y:', x)
     for n, p in A.items(): shutil.copy(p, os.path.join(dev, n))
-    for f in ('rulesmod.ini', 'artmod.ini'): shutil.copy(os.path.join(ROOT, 'mod', f), dev)
+    for f in ('rulesmod.ini', 'artmod.ini', 'neutral_rules.ini', 'neutral_art.ini'): shutil.copy(os.path.join(ROOT, 'mod', f), dev)
     for p in glob.glob(os.path.join(ROOT, 'mod', 'dev', '*')): shutil.copy(p, dev)
     for n in ('soundmd.ini', 'aimd.ini'):
         if n in ini: open(os.path.join(dev, n), 'wb').write(ini[n])                                     # ban nen khong co [#include], nen dua ban da tron

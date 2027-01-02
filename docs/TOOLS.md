@@ -86,3 +86,15 @@ Chuẩn: ô 60x30, tâm khung ảnh là góc trên của nền móng, bảng mà
 ## Máy (AI) Anh, Pháp
 - `tools/make_ai.py` sinh `mod/aimod.ini` (đội quân, điều kiện tấn công). Đổi đội hình thì sửa bảng `TEAMS` rồi chạy `python3 tools/make_ai.py`.
 - Phần xây căn cứ ở `mod/rulesmod.ini`: `AIBuildThis=yes`, `AIBasePlanningSide` (Anh 0, Pháp 1) và các dòng `Build*` trong `[AI]`.
+
+## Tường, cổng, công trình trung lập
+
+- `tools/england/walls.py <unittem.pal> assets/walls`: tường đá Anh (`ENWL`) và Pháp (`FRWL`), 16 kiểu nối x 3 mức hỏng.
+- `tools/england/gates.py <unittem.pal> assets/walls`: cổng Anh (`ENGA` dọc 3x1, `ENGB` dọc 1x3) và Pháp (`FRGA`, `FRGB`). Cổng tự mở khi quân mình đi tới.
+- `tools/england/neutral.py <unittem.pal> assets/neutral`: 100 công trình (`KN001`-`KN100`) và 24 prop (`KP01`-`KP24`) để vẽ bản đồ; không xây được trong game. Sửa xong thì chạy `neutral.py --ini` để sinh lại `mod/neutral_rules.ini`, `mod/neutral_art.ini`.
+
+## Dùng FinalAlert 2 (FA2sp HDM) với mod
+
+1. Chép `expandmd50.mix` và `expandmd51.mix` của mod vào thư mục game.
+2. Trong FA2sp, đặt đường dẫn game (`FinalAlert.ini`, mục `[TS]`, khoá `Exe=`) trỏ tới `ra2md.mix` của thư mục đó, rồi khởi động lại FA2sp.
+3. Công trình của mod nằm trong mục Buildings; mã trung lập bắt đầu bằng `KN` (công trình) và `KP` (prop).
