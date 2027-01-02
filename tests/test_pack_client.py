@@ -1,4 +1,4 @@
-import os, sys, tempfile, unittest
+import os, re, sys, tempfile, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import pack_client as C
 
@@ -25,3 +25,10 @@ class ClientTest(unittest.TestCase):
             p = os.path.join(res, d.strip("/"), "DTACnCNetClient.ini")
             self.assertTrue(os.path.isfile(p), p)
             self.assertIn("BasedOn=..\\GlobalThemeSettings.ini", open(p, encoding="latin1").read())
+
+    def test_sanh_khong_de_nut_va_khong_goi_file_thieu(self):
+        t = open(os.path.join(os.path.dirname(__file__), "..", "launcher", "Resources", "GameLobbyBase.ini"), encoding="latin1").read()
+        self.assertIn("$Height=getHeight($ParentControl) - (getY($Self) + EMPTY_SPACE_BOTTOM", t)   # khong de len Launch Game
+        self.assertNotIn("getY(btnPickRandomMap) - getY($Self)", t)                   # nut khai sau danh sach: client vang
+        for f in re.findall(r"(?m)^CustomIniPath=(.+?)\s*$", t):
+            self.assertTrue(C.wanted(f), f)                                       # file ma o chon tro toi phai co trong goi
