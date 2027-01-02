@@ -23,7 +23,7 @@ Người chơi giải nén vào thư mục Yuri's Revenge đã cài Ares, Phobos
 | Màu giao diện, thêm bộ mới | `THEMES` cùng file, rồi khai trong `launcher/Resources/ClientDefinitions.ini` |
 | Tên cửa sổ, file bắt buộc | `launcher/Resources/ClientDefinitions.ini` |
 | Nút trên menu chính | `launcher/Resources/MainMenu.ini` |
-| Phe trong sảnh | chép `GameOptions.ini` từ bộ gốc vào `launcher/Resources/` rồi sửa `Sides` |
+| Phe trong sảnh | `pack_client.py` tự cấm mọi nước trừ Anh, Pháp (`CAM_PHE`); thêm phe mới thì sửa ở đó |
 
 Vẽ lại giao diện:
 
