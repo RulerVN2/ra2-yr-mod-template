@@ -19,3 +19,13 @@ class RulesTest(unittest.TestCase):
         t = open(MOD, encoding="latin1").read()
         for k, v in dict(BuildPower="NAPOWR", BuildBarracks="NAHAND", BuildRefinery="NAREFN", BuildTech="NATECH", BuildWeapons="NAWEAP").items():
             self.assertRegex(t, r"(?m)^%s=.*\b%s\b" % (k, v))
+
+    def test_tuong_Anh_Phap(self):
+        t = open(MOD, encoding="latin1").read()
+        art = open(MOD.replace("rulesmod", "artmod"), encoding="latin1").read()
+        walls = os.path.join(os.path.dirname(MOD), "..", "assets", "walls")
+        for ma in ("ENWL", "FRWL"):
+            self.assertRegex(t, r"(?m)^\[OverlayTypes\]\s*\n(\+=\w+\s*\n)*\+=%s\b" % ma)
+            self.assertRegex(art, r"(?m)^ToOverlay=%s$" % ma)
+            b = open(os.path.join(walls, ma.lower() + ".shp"), "rb").read()
+            self.assertEqual(int.from_bytes(b[6:8], "little"), 96)      # 16 kieu noi x 3 muc hong + bong
