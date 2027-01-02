@@ -82,3 +82,7 @@ Chuẩn: ô 60x30, tâm khung ảnh là góc trên của nền móng, bảng mà
 ## Cảnh thử trong game
 
 `python tools/england/scene.py <thư mục game thử> [--danh]` đặt sẵn công trình và đơn vị Anh lên bản đồ skirmish rồi mở game ở cửa sổ 1024x768; `--danh` thêm lính địch để xem đơn vị đi và bắn. Chạy lại với `--restore` để trả `spawn.ini` và `RA2MD.ini`.
+
+## Máy (AI) Anh, Pháp
+- `tools/make_ai.py` sinh `mod/aimod.ini` (đội quân, điều kiện tấn công). Đổi đội hình thì sửa bảng `TEAMS` rồi chạy `python3 tools/make_ai.py`.
+- Phần xây căn cứ ở `mod/rulesmod.ini`: `AIBuildThis=yes`, `AIBasePlanningSide` (Anh 0, Pháp 1) và các dòng `Build*` trong `[AI]`.
